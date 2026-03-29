@@ -1,0 +1,19 @@
+<section class="fresh-market-container">
+    <div class="header-section">
+        <h1>Productos Destacados</h1>
+        <p>Explora nuestras ofertas frescas diarias.</p>
+    </div>
+
+    <div class="product-grid">
+
+        @for (p of products(); track p.id) {
+        <app-product-card [product]="p" (addToCart)="handleProductAddedToCart($event)">
+        </app-product-card>
+        } @empty {
+        <div class="no-products-message">
+            <p>Lo sentimos, no hay productos disponibles en este momento.</p>
+        </div>
+        }
+
+    </div>
+</section>

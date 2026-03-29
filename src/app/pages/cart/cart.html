@@ -1,0 +1,101 @@
+<div class="cart-layout">
+
+    <div class="cart-main">
+        <div class="cart-header">
+            <h2>Tu Carrito</h2>
+            <span>{{ cartService.totalItems() }} artículos</span>
+        </div>
+
+        @if (cartService.cartItems().length === 0) {
+        <div class="empty-state">
+            <p>Tu carrito está vacío.</p>
+            <a routerLink="/" class="link-continue">Explorar productos</a>
+        </div>
+        } @else {
+        <div class="items-list">
+            @for (item of cartService.cartItems(); track item.product.id) {
+            <div class="cart-item">
+                <img [src]="item.product.imageUrl" [alt]="item.product.name" class="item-img">
+
+                <div class="item-info">
+                    <h3 class="item-title">{{ item.product.name }}</h3>
+                    <span class="item-category">{{ item.product.category }}</span>
+
+                    <div class="quantity-controls">
+                        <button (click)="changeQuantity(item.product.id, item.quantity, -1)">-</button>
+                        <span class="qty-display">{{ item.quantity }}</span>
+                        <button (click)="changeQuantity(item.product.id, item.quantity, 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="item-price-actions">
+                    <p class="price">{{ item.product.price * item.quantity | currency:'USD' }}</p>
+                    <button (click)="cartService.removeFromCart(item.product.id)" class="btn-remove">Eliminar</button>
+                </div>
+            </div>
+            }
+        </div>
+
+        <div class="cart-footer">
+            <a routerLink="/" class="link-continue">← Seguir comprando</a>
+            <div class="delivery-info">
+                <p>Envío estándar gratuito en pedidos mayores a $50 USD.</p>
+                <p>Devoluciones garantizadas durante 30 días.</p>
+            </div>
+        </div>
+        }
+    </div>
+
+    <aside class="cart-sidebar">
+        <div class="summary-card">
+            <h3>Resumen de compra</h3>
+
+            <div class="promo-box">
+                <input type="text" placeholder="Código promocional" #promoInput>
+                <button (click)="applyPromoCode(promoInput.value)">Aplicar</button>
+            </div>
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>{{ cartService.totalPrice() | currency:'USD' }}</span>
+            </div>
+
+            @if (discount() > 0) {
+            <div class="summary-row discount-row">
+                <span>Descuento</span>
+                <span>-{{ discount() | currency:'USD' }}</span>
+            </div>
+            }
+
+            <div class="summary-row total-row">
+                <span>Total a pagar</span>
+                <span>{{ cartService.totalPrice() - discount() | currency:'USD' }}</span>
+            </div>
+
+            <button class="btn-checkout" routerLink="/checkout" [disabled]="cartService.cartItems().length === 0">
+                Proceder al pago seguro
+            </button>
+
+            <div class="payment-methods">
+                <p>Aceptamos:</p>
+                <div class="icons">
+                    <span>💳 Visa</span>
+                    <span>💳 Mastercard</span>
+                    <span>📱 PayPal</span>
+                </div>
+            </div>
+
+            <div class="security-badge">
+                <p>Pago procesado con cifrado SSL de 256 bits.</p>
+            </div>
+        </div>
+
+        <div class="help-card">
+            <h4>¿Necesitas asistencia?</h4>
+            <p>Llama al servicio al cliente o escríbenos.</p>
+            <p>Teléfono: 1 800 FRESH MK</p>
+            <p>Correo: soporte&#64;freshmarket.com</p>
+        </div>
+    </aside>
+
+</div>

@@ -1,0 +1,17 @@
+<section class="search-container">
+    <div class="header-section">
+        <h1>Resultados para: "{{ searchTerm() }}"</h1>
+        <p>Encontramos {{ searchResults().length }} productos.</p>
+    </div>
+
+    <div class="product-grid">
+        @for (product of searchResults(); track product.id) {
+        <app-product-card [product]="product" (addToCart)="handleAddToCart($event)">
+        </app-product-card>
+        } @empty {
+        <div class="no-products-message">
+            <p>No encontramos productos con ese nombre.</p>
+        </div>
+        }
+    </div>
+</section>

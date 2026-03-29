@@ -1,0 +1,23 @@
+<nav class="navbar">
+    <div class="navbar-brand">
+        <a routerLink="/" class="logo">FreshMarket</a>
+    </div>
+
+    <ul class="navbar-menu">
+        <li><a routerLink="/category/frutas" routerLinkActive="active">Frutas</a></li>
+        <li><a routerLink="/category/lacteos" routerLinkActive="active">Lácteos</a></li>
+        <li><a routerLink="/category/abarrotes" routerLinkActive="active">Abarrotes</a></li>
+    </ul>
+
+    <div class="navbar-actions">
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar productos..." #searchInput
+                (keyup.enter)="executeSearch(searchInput.value)">
+            <button (click)="executeSearch(searchInput.value)">Buscar</button>
+        </div>
+        <button class="cart-button" routerLink="/cart">
+            🛒
+            <span class="cart-badge">{{ cartService.totalItems() }}</span>
+        </button>
+    </div>
+</nav>

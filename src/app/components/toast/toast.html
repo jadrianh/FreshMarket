@@ -1,0 +1,8 @@
+<div class="toast-container">
+    @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [ngClass]="toast.type">
+        <p>{{ toast.message }}</p>
+        <button (click)="toastService.remove(toast.id)" class="close-btn">×</button>
+    </div>
+    }
+</div>

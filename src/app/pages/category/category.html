@@ -1,0 +1,16 @@
+<section class="category-container">
+    <div class="header-section">
+        <h1>Categoría: {{ categoryName() }}</h1>
+    </div>
+
+    <div class="product-grid">
+        @for (product of filteredProducts(); track product.id) {
+        <app-product-card [product]="product" (addToCart)="handleAddToCart($event)">
+        </app-product-card>
+        } @empty {
+        <div class="no-products-message">
+            <p>No hay productos disponibles en esta sección.</p>
+        </div>
+        }
+    </div>
+</section>
