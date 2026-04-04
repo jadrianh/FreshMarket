@@ -3,17 +3,20 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { TranslationService } from '../../services/translation.service';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, RouterLink],
+  imports: [CommonModule, CurrencyPipe, RouterLink, TranslatePipe],
   templateUrl: './cart.html',
   styleUrl: './cart.scss'
 })
 export class CartComponent {
   cartService = inject(CartService);
   toastService = inject(ToastService);
+  translationService = inject(TranslationService);
 
   discount = signal<number>(0);
 
@@ -27,9 +30,9 @@ export class CartComponent {
   applyPromoCode(code: string): void {
     if (code.trim().toUpperCase() === 'FRESH2026') {
       this.discount.set(5.00);
-      this.toastService.showSuccess('Código de descuento aplicado.');
+      this.toastService.showSuccess(this.translationService.translate('CART.SUCCESS_PROMO'));
     } else {
-      this.toastService.showError('El código introducido no es válido.');
+      this.toastService.showError(this.translationService.translate('CART.ERROR_PROMO'));
     }
   }
 }

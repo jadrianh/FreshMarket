@@ -1,19 +1,89 @@
 <section class="fresh-market-container">
-    <div class="header-section">
-        <h1>Productos Destacados</h1>
-        <p>Explora nuestras ofertas frescas diarias.</p>
+
+  <section class="banner-section" aria-label="Promociones destacadas">
+
+    <article class="banner-card banner-card--yellow" id="banner-fruits-summer">
+      <div class="banner-media">
+        <img
+          src="assets/an2eaian2eaian2e.png"
+          alt="Naranjas, mangos y ciruelas frescas sobre fondo amarillo"
+          loading="eager"
+        />
+      </div>
+      <div class="banner-text banner-text--left">
+        <span class="banner-eyebrow">{{ 'HOME.BANNER_1_EYEBROW' | translate }}</span>
+        <h2 class="banner-title">{{ 'HOME.BANNER_1_TITLE' | translate }}</h2>
+        <p class="banner-subtitle">{{ 'HOME.BANNER_1_SUBTITLE' | translate }}</p>
+        <a routerLink="/category/frutas" class="banner-cta banner-cta--dark" id="cta-banner-fruits">
+          {{ 'HOME.BANNER_1_CTA' | translate }}
+          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="banner-card banner-card--coral" id="banner-strawberry-kiwi">
+      <div class="banner-media">
+        <img
+          src="assets/qk5y7jqk5y7jqk5y.png"
+          alt="Fresas y kiwi frescos sobre fondo coral"
+          loading="lazy"
+        />
+      </div>
+      <div class="banner-text banner-text--right">
+        <span class="banner-eyebrow">{{ 'HOME.BANNER_2_EYEBROW' | translate }}</span>
+        <h2 class="banner-title">{{ 'HOME.BANNER_2_TITLE' | translate }}</h2>
+        <p class="banner-subtitle">{{ 'HOME.BANNER_2_SUBTITLE' | translate }}</p>
+        <a routerLink="/category/frutas" class="banner-cta banner-cta--light" id="cta-banner-strawberry">
+          {{ 'HOME.BANNER_2_CTA' | translate }}
+          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="banner-card banner-card--green" id="banner-green-health">
+      <div class="banner-media">
+        <img
+          src="assets/bu7j1hbu7j1hbu7j.png"
+          alt="Limas, arandanos y pepino frescos sobre fondo verde"
+          loading="lazy"
+        />
+      </div>
+      <div class="banner-text banner-text--left">
+        <span class="banner-eyebrow">{{ 'HOME.BANNER_3_EYEBROW' | translate }}</span>
+        <h2 class="banner-title">{{ 'HOME.BANNER_3_TITLE' | translate }}</h2>
+        <p class="banner-subtitle">{{ 'HOME.BANNER_3_SUBTITLE' | translate }}</p>
+        <a routerLink="/category/frutas" class="banner-cta banner-cta--light" id="cta-banner-green">
+          {{ 'HOME.BANNER_3_CTA' | translate }}
+          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </a>
+      </div>
+    </article>
+
+  </section>
+
+  <div class="section-header">
+    <div class="section-header__inner">
+      <span class="section-header__eyebrow">{{ 'HOME.EXPLORE' | translate }}</span>
+      <h1 class="section-header__title">{{ 'HOME.FEATURED' | translate }}</h1>
     </div>
+    <div class="section-header__line" aria-hidden="true"></div>
+  </div>
 
-    <div class="product-grid">
+  <div class="product-grid">
+    @for (p of products(); track p.id) {
+      <app-product-card [product]="p" (addToCart)="handleProductAddedToCart($event)">
+      </app-product-card>
+    } @empty {
+      <div class="no-products-message">
+        <p>{{ 'HOME.NO_PRODUCTS' | translate }}</p>
+      </div>
+    }
+  </div>
 
-        @for (p of products(); track p.id) {
-        <app-product-card [product]="p" (addToCart)="handleProductAddedToCart($event)">
-        </app-product-card>
-        } @empty {
-        <div class="no-products-message">
-            <p>Lo sentimos, no hay productos disponibles en este momento.</p>
-        </div>
-        }
-
-    </div>
 </section>

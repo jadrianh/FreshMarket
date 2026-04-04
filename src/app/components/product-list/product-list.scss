@@ -1,32 +1,491 @@
+@use 'sass:color';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+
+// Variables
+$font-primary: 'Inter', sans-serif;
+$radius-card: 20px;
+$radius-pill: 50px;
+$transition-base: 0.3s ease;
+$transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+$yellow-bg: #f5e9a0;
+$yellow-eyebrow: #8a5e00;
+$yellow-cta-bg: #e6a800;
+$yellow-cta-text: #1a1a1a;
+$yellow-text: #2d1f00;
+
+$coral-bg: #f2887a;
+$coral-eyebrow: rgba(255, 255, 255, 0.85);
+$coral-cta-bg: #ffffff;
+$coral-cta-text: #b83727;
+$coral-text: #ffffff;
+
+$green-bg: #b6dba6;
+$green-eyebrow: #1b5e20;
+$green-cta-bg: #2e7d32;
+$green-cta-text: #ffffff;
+$green-text: #0f2f10;
+
+// Animaciones
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+// Contenedor
 .fresh-market-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+  font-family: $font-primary;
+  max-width: 100%;
+  overflow-x: hidden;
+}
 
-    .header-section {
-        text-align: center;
-        margin-bottom: 3rem;
+// Sección de banners
+.banner-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
 
-        h1 {
-            font-size: 2.5rem;
-            color: #333;
-        }
+// Tarjeta de banner
+.banner-card {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
 
-        p {
-            color: #777;
-        }
+  &:hover .banner-media img {
+    transform: scale(1.035);
+  }
+
+  &:hover .banner-text {
+    transform: translateY(-4px);
+  }
+
+  &--yellow {
+    background-color: $yellow-bg;
+
+    .banner-eyebrow {
+      color: $yellow-eyebrow;
     }
 
-    .product-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 1.5rem;
+    .banner-title {
+      color: $yellow-text;
     }
 
-    .no-products-message {
-        grid-column: 1 / -1;
-        text-align: center;
-        color: #999;
-        padding: 3rem;
+    .banner-subtitle {
+      color: rgba(45, 31, 0, 0.72);
     }
+
+    .banner-cta--dark {
+      background-color: $yellow-cta-bg;
+      color: $yellow-cta-text;
+
+      &:hover {
+        background-color: color.adjust($yellow-cta-bg, $lightness: -8%);
+      }
+    }
+  }
+
+  &--coral {
+    background-color: $coral-bg;
+
+    .banner-eyebrow {
+      color: $coral-eyebrow;
+    }
+
+    .banner-title {
+      color: $coral-text;
+    }
+
+    .banner-subtitle {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .banner-cta--light {
+      background-color: $coral-cta-bg;
+      color: $coral-cta-text;
+
+      &:hover {
+        background-color: color.adjust($coral-cta-bg, $lightness: -6%);
+        box-shadow: 0 8px 30px rgba(184, 55, 39, 0.35);
+      }
+    }
+  }
+
+  &--green {
+    background-color: $green-bg;
+
+    .banner-eyebrow {
+      color: $green-eyebrow;
+    }
+
+    .banner-title {
+      color: $green-text;
+    }
+
+    .banner-subtitle {
+      color: rgba(15, 47, 16, 0.72);
+    }
+
+    .banner-cta--light {
+      background-color: $green-cta-bg;
+      color: $green-cta-text;
+
+      &:hover {
+        background-color: color.adjust($green-cta-bg, $lightness: 8%);
+        box-shadow: 0 8px 30px rgba(46, 125, 50, 0.4);
+      }
+    }
+  }
+}
+
+// Imagen del banner
+.banner-media {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform $transition-slow;
+    animation: scaleIn 0.8s ease both;
+    will-change: transform;
+  }
+}
+
+// Texto del banner
+.banner-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3.5rem 5%;
+  width: 42%;
+  min-height: 380px;
+  transition: transform $transition-base;
+
+  &--left {
+    align-self: flex-start;
+    animation: slideInLeft 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+  }
+
+  &--right {
+    margin-left: auto;
+    align-self: flex-start;
+    animation: slideInRight 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
+  }
+}
+
+// Tipografía
+.banner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+}
+
+.banner-title {
+  font-size: clamp(1.9rem, 3.5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.banner-subtitle {
+  font-size: clamp(0.875rem, 1.3vw, 1.05rem);
+  font-weight: 400;
+  line-height: 1.6;
+  max-width: 36ch;
+  margin: 0;
+}
+
+.banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: $radius-pill;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: $font-primary;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  margin-top: 0.5rem;
+  align-self: flex-start;
+  transition:
+    background-color $transition-base,
+    box-shadow $transition-base,
+    transform $transition-base;
+  will-change: transform;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
+  }
+
+  &:active {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+.cta-arrow {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform $transition-base;
+
+  .banner-cta:hover & {
+    transform: translateX(4px);
+  }
+}
+
+// Header
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  max-width: 1280px;
+  margin: 4.5rem auto 2.5rem;
+  padding: 0 2rem;
+  animation: fadeInUp 0.5s ease both;
+
+  &__inner {
+    flex-shrink: 0;
+  }
+
+  &__eyebrow {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #27ae60;
+    margin-bottom: 0.3rem;
+  }
+
+  &__title {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 800;
+    color: #1a1a1a;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  &__line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(39, 174, 96, 0.5) 0%, rgba(39, 174, 96, 0) 100%);
+    border-radius: 2px;
+  }
+}
+
+// Cards de productos
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.75rem;
+  justify-items: stretch;
+  align-items: stretch;
+  max-width: 1280px;
+  margin: 0 auto 5rem;
+  padding: 0 2rem;
+  animation: fadeInUp 0.5s ease 0.1s both;
+}
+
+// Sin resultados
+.no-products-message {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px dashed rgba(149, 165, 166, 0.5);
+  border-radius: $radius-card;
+
+  &::before {
+    content: "🥑";
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+
+  p {
+    font-size: 1.25rem;
+    color: #7f8c8d;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+}
+
+// Tablet (≤1024px)
+@media (max-width: 1024px) {
+  .banner-card {
+    min-height: 320px;
+  }
+
+  .banner-text {
+    width: 46%;
+    padding: 2.5rem 4%;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+// Móvil (≤768px)
+@media (max-width: 768px) {
+
+  .banner-card {
+    flex-direction: column;
+    min-height: auto;
+    overflow: hidden;
+  }
+
+  .banner-media {
+    position: relative;
+    height: 220px;
+    flex-shrink: 0;
+
+    img {
+      object-position: center 30%;
+    }
+  }
+
+  .banner-text {
+    position: relative;
+    width: 100%;
+    min-height: auto;
+    padding: 2rem 1.5rem 2.5rem;
+    animation: fadeInUp 0.5s ease both;
+
+    &--left,
+    &--right {
+      margin-left: 0;
+      animation-name: fadeInUp;
+    }
+  }
+
+  .banner-title {
+    font-size: 1.75rem;
+  }
+
+  .banner-subtitle {
+    font-size: 0.9rem;
+    max-width: 100%;
+  }
+
+  .banner-cta {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .section-header {
+    margin: 3rem auto 2rem;
+    padding: 0 1.25rem;
+
+    &__line {
+      display: none;
+    }
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 0.9rem;
+    padding: 0 1.25rem;
+    margin-bottom: 3rem;
+  }
+}
+
+// Móvil pequeño (≤480px)
+@media (max-width: 480px) {
+  .banner-media {
+    height: 180px;
+  }
+
+  .banner-title {
+    font-size: 1.5rem;
+  }
+
+  .banner-eyebrow {
+    font-size: 0.7rem;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

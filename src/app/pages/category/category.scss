@@ -1,25 +1,197 @@
-.category-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+// ─── Tokens (mirror de product-list) ──────────────────────────────────────────
+$green:        #27ae60;
+$green-dark:   #1e8449;
+$green-light:  #e8f8f0;
+$text-dark:    #1a1a2e;
+$text-mid:     #4a5568;
+$text-muted:   #9ca3af;
+$font:         'Inter', sans-serif;
+$transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ─── Keyframes ────────────────────────────────────────────────────────────────
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-.header-section {
-    text-align: center;
+// ─── Page wrapper ─────────────────────────────────────────────────────────────
+.cat-page {
+  font-family: $font;
+  min-height: calc(100vh - 70px);
+  background: linear-gradient(180deg, #f8fffe 0%, #f0faf4 40%, #f8fafc 100%);
+  animation: fadeUp 0.4s ease both;
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
+.cat-header {
+  padding: 2.5rem 2rem 2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.cat-header__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Breadcrumb
+.cat-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.cat-breadcrumb__link {
+  color: $text-muted;
+  text-decoration: none;
+  transition: color $transition;
+
+  &:hover { color: $green; }
+
+  &:focus-visible {
+    outline: 2px solid $green;
+    border-radius: 4px;
+    outline-offset: 2px;
+  }
+}
+
+.cat-breadcrumb__sep {
+  color: $text-muted;
+  font-size: 1rem;
+  line-height: 1;
+  margin-top: -1px;
+}
+
+.cat-breadcrumb__current {
+  color: $text-mid;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+// Área de título
+.cat-header__title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cat-header__eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: $green;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.cat-header__title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: $text-dark;
+  letter-spacing: -0.03em;
+  margin: 0;
+  line-height: 1.1;
+  text-transform: capitalize;
+
+  // Línea decorativa debajo del título, coherente con home
+  &::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 4px;
+    background: linear-gradient(90deg, $green, $green-dark);
+    border-radius: 4px;
+    margin-top: 0.75rem;
+  }
+}
+
+.cat-header__count {
+  font-size: 0.88rem;
+  color: $text-muted;
+  font-weight: 500;
+  margin: 0.25rem 0 0;
+}
+
+// ─── Product Grid ─────────────────────────────────────────────────────────────
+// ⚠️ MISMO FIX que product-list: stretch en ambos ejes para que todas
+//    las cards de una fila tengan la misma altura.
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.75rem;
+  justify-items: stretch;  // cards ocupan 100% del ancho de su celda
+  align-items: stretch;    // cards de la misma fila tienen igual altura
+  max-width: 1280px;
+  margin: 0 auto 5rem;
+  padding: 0 2rem;
+  animation: fadeUp 0.45s ease 0.1s both;
+}
+
+// ─── Empty state ──────────────────────────────────────────────────────────────
+.cat-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 6rem 2rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.5px dashed rgba(39, 174, 96, 0.2);
+  border-radius: 20px;
+}
+
+.cat-empty__icon {
+  font-size: 3rem;
+  opacity: 0.5;
+  line-height: 1;
+}
+
+.cat-empty__msg {
+  font-size: 1.1rem;
+  color: $text-muted;
+  font-weight: 600;
+  margin: 0;
+}
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 1024px) {
+  .cat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .cat-header {
+    padding: 1.75rem 1.25rem 1.25rem;
+  }
+
+  .cat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 0.9rem;
+    padding: 0 1.25rem;
     margin-bottom: 3rem;
-    text-transform: capitalize;
+  }
+
+  .cat-header__title {
+    font-size: 1.6rem;
+  }
 }
 
-.product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.5rem;
-    justify-items: center;
-}
+@media (max-width: 480px) {
+  .cat-header {
+    padding: 1.25rem 1rem 1rem;
+  }
 
-.no-products-message {
-    grid-column: 1 / -1;
-    text-align: center;
-    color: #999;
-    padding: 3rem;
+  .cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
 }

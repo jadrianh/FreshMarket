@@ -1,7 +1,7 @@
 <section class="search-container">
     <div class="header-section">
-        <h1>Resultados para: "{{ searchTerm() }}"</h1>
-        <p>Encontramos {{ searchResults().length }} productos.</p>
+        <h1>{{ 'SEARCH.RESULTS_FOR' | translate }} "{{ searchTerm() }}"</h1>
+        <p>{{ 'SEARCH.FOUND' | translate }} {{ searchResults().length }} {{ 'SEARCH.FOUND_TAIL' | translate }}</p>
     </div>
 
     <div class="product-grid">
@@ -10,7 +10,7 @@
         </app-product-card>
         } @empty {
         <div class="no-products-message">
-            <p>No encontramos productos con ese nombre.</p>
+            <p>{{ 'SEARCH.NO_RESULTS' | translate }}</p>
         </div>
         }
     </div>

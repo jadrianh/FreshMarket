@@ -1,55 +1,55 @@
 <section class="checkout-wrapper">
     <div class="checkout-container">
         <div class="checkout-header">
-            <h2>Pago Seguro</h2>
-            <p class="total-amount">Monto a cobrar: {{ cartService.totalPrice() | currency:'USD' }}</p>
+            <h2>{{ 'CHECKOUT.TITLE' | translate }}</h2>
+            <p class="total-amount">{{ 'CHECKOUT.AMOUNT' | translate }} {{ cartService.totalPrice() | currency:'USD' }}</p>
         </div>
 
         <form [formGroup]="checkoutForm" (ngSubmit)="processPayment()" class="payment-form">
 
             <div class="form-group">
-                <label for="cardName">Nombre en la tarjeta</label>
-                <input type="text" id="cardName" formControlName="cardName" placeholder="Juan Perez"
+                <label for="cardName">{{ 'CHECKOUT.NAME_LABEL' | translate }}</label>
+                <input type="text" id="cardName" formControlName="cardName" [placeholder]="'CHECKOUT.NOMBRE_PLACEHOLDER' | translate"
                     autocomplete="cc-name">
                 @if (checkoutForm.get('cardName')?.invalid && checkoutForm.get('cardName')?.touched) {
-                <span class="error-text">Ingresa un nombre válido sin números.</span>
+                <span class="error-text">{{ 'CHECKOUT.NAME_ERROR' | translate }}</span>
                 }
             </div>
 
             <div class="form-group">
-                <label for="cardNumber">Número de tarjeta (16 dígitos)</label>
+                <label for="cardNumber">{{ 'CHECKOUT.CARD_LABEL' | translate }}</label>
                 <input type="text" id="cardNumber" formControlName="cardNumber" placeholder="0000111122223333"
                     autocomplete="cc-number" maxlength="16">
                 @if (checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched) {
-                <span class="error-text">El número debe contener exactamente 16 dígitos.</span>
+                <span class="error-text">{{ 'CHECKOUT.CARD_ERROR' | translate }}</span>
                 }
             </div>
 
             <div class="form-row">
                 <div class="form-group half-width">
-                    <label for="expiry">Vencimiento (MM/AA)</label>
+                    <label for="expiry">{{ 'CHECKOUT.EXPIRY_LABEL' | translate }}</label>
                     <input type="text" id="expiry" formControlName="expiry" placeholder="12/28" autocomplete="cc-exp"
                         maxlength="5">
                     @if (checkoutForm.get('expiry')?.invalid && checkoutForm.get('expiry')?.touched) {
-                    <span class="error-text">Usa el formato MM/AA.</span>
+                    <span class="error-text">{{ 'CHECKOUT.EXPIRY_ERROR' | translate }}</span>
                     }
                 </div>
 
                 <div class="form-group half-width">
-                    <label for="cvc">Código CVC</label>
+                    <label for="cvc">{{ 'CHECKOUT.CVC_LABEL' | translate }}</label>
                     <input type="password" id="cvc" formControlName="cvc" placeholder="***" autocomplete="cc-csc"
                         maxlength="4">
                     @if (checkoutForm.get('cvc')?.invalid && checkoutForm.get('cvc')?.touched) {
-                    <span class="error-text">Ingresa 3 o 4 dígitos.</span>
+                    <span class="error-text">{{ 'CHECKOUT.CVC_ERROR' | translate }}</span>
                     }
                 </div>
             </div>
 
             <button type="submit" class="btn-submit" [disabled]="isProcessing() || checkoutForm.invalid">
                 @if (isProcessing()) {
-                Procesando seguridad...
+                {{ 'CHECKOUT.PROCESSING' | translate }}
                 } @else {
-                Confirmar pago de {{ cartService.totalPrice() | currency:'USD' }}
+                {{ 'CHECKOUT.CONFIRM' | translate }} {{ cartService.totalPrice() | currency:'USD' }}
                 }
             </button>
         </form>

@@ -1,23 +1,143 @@
-<nav class="navbar">
-    <div class="navbar-brand">
-        <a routerLink="/" class="logo">FreshMarket</a>
+<nav class="navbar" [class.navbar--menu-open]="isMobileMenuOpen()" aria-label="Navegación principal">
+
+    <div class="navbar__brand">
+        <a routerLink="/" class="navbar__logo" aria-label="FreshMarket — Ir al inicio" (click)="closeMobileMenu()">
+            <span class="navbar__logo-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                </svg>
+            </span>
+            <span class="navbar__logo-text">
+                <span class="navbar__logo-fresh">Fresh</span><span class="navbar__logo-market">Market</span>
+            </span>
+        </a>
     </div>
 
-    <ul class="navbar-menu">
-        <li><a routerLink="/category/frutas" routerLinkActive="active">Frutas</a></li>
-        <li><a routerLink="/category/lacteos" routerLinkActive="active">Lácteos</a></li>
-        <li><a routerLink="/category/abarrotes" routerLinkActive="active">Abarrotes</a></li>
+    <ul class="navbar__menu" role="menubar" [class.navbar__menu--open]="isMobileMenuOpen()"
+        aria-label="Categorías de productos">
+        <li role="none">
+            <a role="menuitem" routerLink="/category/frutas" routerLinkActive="active" (click)="closeMobileMenu()">
+                {{ 'NAVBAR.FRUITS' | translate }}
+            </a>
+        </li>
+        <li role="none">
+            <a role="menuitem" routerLink="/category/vegetales" routerLinkActive="active" (click)="closeMobileMenu()">
+                {{ 'NAVBAR.VEGETABLES' | translate }}
+            </a>
+        </li>
+        <li role="none">
+            <a role="menuitem" routerLink="/category/carnes" routerLinkActive="active" (click)="closeMobileMenu()">
+                {{ 'NAVBAR.MEATS' | translate }}
+            </a>
+        </li>
+        <li role="none">
+            <a role="menuitem" routerLink="/category/lacteos" routerLinkActive="active" (click)="closeMobileMenu()">
+                {{ 'NAVBAR.DAIRY' | translate }}
+            </a>
+        </li>
+        <li role="none">
+            <a role="menuitem" routerLink="/category/abarrotes" routerLinkActive="active" (click)="closeMobileMenu()">
+                {{ 'NAVBAR.GROCERIES' | translate }}
+            </a>
+        </li>
+
+        <li class="navbar__mobile-search" role="none" aria-hidden="false">
+            <form role="search" (submit)="$event.preventDefault(); executeSearch(mobileSearchInput.value)">
+                <input type="search" [placeholder]="'NAVBAR.SEARCH_PLACEHOLDER' | translate"
+                    [attr.aria-label]="'NAVBAR.SEARCH_ARIA' | translate" #mobileSearchInput />
+                <button type="submit" [attr.aria-label]="'NAVBAR.SEARCH_BTN' | translate">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </form>
+        </li>
     </ul>
 
-    <div class="navbar-actions">
-        <div class="search-bar">
-            <input type="text" placeholder="Buscar productos..." #searchInput
-                (keyup.enter)="executeSearch(searchInput.value)">
-            <button (click)="executeSearch(searchInput.value)">Buscar</button>
+    @if (isMobileMenuOpen()) {
+    <div class="navbar__overlay" aria-hidden="true" (click)="closeMobileMenu()"></div>
+    }
+    <div class="navbar__actions">
+
+        <!-- Desktop search -->
+        <form class="navbar__search" role="search" (submit)="$event.preventDefault(); executeSearch(searchInput.value)">
+            <input type="search" [placeholder]="'NAVBAR.SEARCH_PLACEHOLDER' | translate"
+                [attr.aria-label]="'NAVBAR.SEARCH_ARIA' | translate" #searchInput />
+            <button type="submit" [attr.aria-label]="'NAVBAR.SEARCH_BTN' | translate">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </button>
+        </form>
+
+        <div class="navbar__settings" role="none">
+            <button class="navbar__settings-btn" id="settings-toggle" [attr.aria-label]="'NAVBAR.SETTINGS' | translate"
+                [attr.aria-expanded]="isSettingsOpen()" aria-haspopup="true" aria-controls="settings-panel"
+                (click)="toggleSettings()" [class.active]="isSettingsOpen()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                    </path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
+
+            @if (isSettingsOpen()) {
+            <div class="navbar__dropdown" id="settings-panel" role="dialog" aria-labelledby="settings-toggle"
+                aria-modal="false">
+                <div class="dropdown__header">
+                    <span class="dropdown__title">{{ 'NAVBAR.SETTINGS' | translate }}</span>
+                </div>
+                <div class="dropdown__body">
+                    <div class="dropdown__item">
+                        <span class="dropdown__label">{{ 'NAVBAR.LANG' | translate }}</span>
+                        <div class="lang-selector" role="group" [attr.aria-label]="'NAVBAR.LANG' | translate">
+                            <button (click)="changeLang('es')" [class.active]="currentLang() === 'es'"
+                                [attr.aria-pressed]="currentLang() === 'es'" aria-label="Español">
+                                🇲🇽 ES
+                            </button>
+                            <button (click)="changeLang('us')" [class.active]="currentLang() === 'us'"
+                                [attr.aria-pressed]="currentLang() === 'us'" aria-label="English">
+                                🇺🇸 US
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+
+            @if (isSettingsOpen()) {
+            <div class="settings-overlay" aria-hidden="true" (click)="closeSettings()">
+            </div>
+            }
         </div>
-        <button class="cart-button" routerLink="/cart">
-            🛒
-            <span class="cart-badge">{{ cartService.totalItems() }}</span>
+
+        <button class="navbar__cart" routerLink="/cart" [attr.aria-label]="'NAVBAR.CART_ARIA' | translate"
+            id="navbar-cart-btn">
+            <svg class="navbar__cart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                </path>
+            </svg>
+            @if (cartService.totalItems() > 0) {
+            <span class="navbar__cart-badge" aria-live="polite" aria-atomic="true">
+                {{ cartService.totalItems() }}
+            </span>
+            }
         </button>
+
+        <button class="navbar__hamburger" id="mobile-menu-toggle"
+            [attr.aria-label]="isMobileMenuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+            [attr.aria-expanded]="isMobileMenuOpen()" aria-controls="navbar-menu" (click)="toggleMobileMenu()"
+            [class.active]="isMobileMenuOpen()">
+            <span class="hamburger__bar"></span>
+            <span class="hamburger__bar"></span>
+            <span class="hamburger__bar"></span>
+        </button>
+
     </div>
 </nav>

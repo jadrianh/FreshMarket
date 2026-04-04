@@ -1,16 +1,45 @@
-<section class="category-container">
-    <div class="header-section">
-        <h1>Categoría: {{ categoryName() }}</h1>
-    </div>
+<section class="cat-page" aria-labelledby="cat-heading">
 
-    <div class="product-grid">
-        @for (product of filteredProducts(); track product.id) {
-        <app-product-card [product]="product" (addToCart)="handleAddToCart($event)">
-        </app-product-card>
-        } @empty {
-        <div class="no-products-message">
-            <p>No hay productos disponibles en esta sección.</p>
-        </div>
-        }
+  <!-- ── Page Header ─────────────────────────────────────────── -->
+  <header class="cat-header">
+    <div class="cat-header__inner">
+
+      <!-- Breadcrumb -->
+      <nav class="cat-breadcrumb" aria-label="Migas de pan">
+        <a routerLink="/" class="cat-breadcrumb__link">Inicio</a>
+        <span class="cat-breadcrumb__sep" aria-hidden="true">›</span>
+        <span class="cat-breadcrumb__current" aria-current="page">
+          {{ categoryName() | translate }}
+        </span>
+      </nav>
+
+      <!-- Título -->
+      <div class="cat-header__title-wrap">
+        <span class="cat-header__eyebrow">{{ 'CATEGORY.TITLE' | translate }}</span>
+        <h1 id="cat-heading" class="cat-header__title">
+          {{ categoryName() | translate }}
+        </h1>
+        <p class="cat-header__count">
+          {{ filteredProducts().length }}&nbsp;{{ filteredProducts().length === 1 ? 'producto' : 'productos' }}
+        </p>
+      </div>
+
     </div>
+  </header>
+
+  <!-- ── Product Grid ────────────────────────────────────────── -->
+  <div class="cat-grid">
+    @for (product of filteredProducts(); track product.id) {
+      <app-product-card
+        [product]="product"
+        (addToCart)="handleAddToCart($event)"
+      ></app-product-card>
+    } @empty {
+      <div class="cat-empty" role="status">
+        <span class="cat-empty__icon" aria-hidden="true">🛒</span>
+        <p class="cat-empty__msg">{{ 'CATEGORY.NO_PRODUCTS' | translate }}</p>
+      </div>
+    }
+  </div>
+
 </section>

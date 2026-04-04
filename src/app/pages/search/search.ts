@@ -4,11 +4,12 @@ import { ProductService } from '../../services/product.service';
 import { CartService } from '../../services/cart.service';
 import { Product } from '../../models/product.model';
 import { ProductCard } from '../../components/product-card/product-card';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [ProductCard],
+  imports: [ProductCard, TranslatePipe],
   templateUrl: './search.html',
   styleUrl: './search.scss'
 })

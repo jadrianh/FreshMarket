@@ -4,17 +4,20 @@ import { Router } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { ToastService } from '../../services/toast.service';
 import { CurrencyPipe, CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { TranslationService } from '../../services/translation.service';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [ReactiveFormsModule, CurrencyPipe, CommonModule],
+  imports: [ReactiveFormsModule, CurrencyPipe, CommonModule, TranslatePipe],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss'
 })
 export class Checkout {
   cartService = inject(CartService);
   toastService = inject(ToastService);
+  translationService = inject(TranslationService);
   router = inject(Router);
   private formBuilder = inject(FormBuilder);
 

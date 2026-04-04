@@ -2,6 +2,7 @@ import { Injectable, signal, computed, effect, inject } from '@angular/core';
 import { Product } from '../models/product.model';
 import { CartItem } from '../models/cart-item.model';
 import { ToastService } from './toast.service';
+import { TranslationService } from './translation.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,6 +10,7 @@ import { ToastService } from './toast.service';
 export class CartService {
   cartItems = signal<CartItem[]>([]);
   toastService = inject(ToastService);
+  private translationService = inject(TranslationService);
 
   totalPrice = computed(() => {
     return this.cartItems().reduce((total, item) => total + (item.product.price * item.quantity), 0);
@@ -46,7 +48,8 @@ export class CartService {
       return [...items, { product, quantity: 1 }];
     });
 
-    this.toastService.showSuccess(`Agregaste ${product.name} al carrito`);
+    const productName = this.translationService.translate(product.name);
+    this.toastService.showSuccess(`${productName} agregado al carrito ✓`);
   }
 
   updateQuantity(productId: string, newQuantity: number): void {
