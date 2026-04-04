@@ -1,6 +1,26 @@
 # Freshmarket
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.4.
+This project was created using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.4.
+
+<img width="1898" height="1074" alt="Screenshot 2026-04-04 133502" src="https://github.com/user-attachments/assets/fd661a1e-38ab-4beb-8d8f-8a815d28714f" />
+
+## Technologies Used
+
+* Angular 21
+* TypeScript
+* Independent Component Architecture
+* Signals for state management
+* SCSS for responsive design
+
+## Key Features
+
+* Dynamic product catalog.
+* Instant filtering by category.
+* Shopping cart with real-time calculation.
+* Secure payment form with reactive validations.
+* Integrated visual notification system.
+
+# Installation and Execution
 
 ## Development server
 
