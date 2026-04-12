@@ -1,0 +1,3346 @@
+﻿diff --git a/src/app/app.html b/src/app/app.html
+index 5e423ec..dd2c46a 100644
+--- a/src/app/app.html
++++ b/src/app/app.html
+@@ -1,5 +1,7 @@
+-<app-navbar></app-navbar>
+-
+-<main class="main-content">
+-    <router-outlet></router-outlet>
+-</main>
+\ No newline at end of file
++<app-navbar></app-navbar>
++
++<main class="main-content">
++    <router-outlet></router-outlet>
++</main>
++
++<app-toast></app-toast>
+\ No newline at end of file
+diff --git a/src/app/app.ts b/src/app/app.ts
+index 5aa3736..2609174 100644
+--- a/src/app/app.ts
++++ b/src/app/app.ts
+@@ -1,14 +1,15 @@
+-import { Component } from '@angular/core';
+-import { RouterOutlet } from '@angular/router';
+-import { NavbarComponent } from './components/navbar/navbar';
+-
+-@Component({
+-  selector: 'app-root',
+-  standalone: true,
+-  imports: [RouterOutlet, NavbarComponent],
+-  templateUrl: './app.html',
+-  styleUrl: './app.scss'
+-})
+-export class App {
+-  title = 'supermercado-app';
+-}
+\ No newline at end of file
++import { Component } from '@angular/core';
++import { RouterOutlet } from '@angular/router';
++import { NavbarComponent } from './components/navbar/navbar';
++import { ToastComponent } from './components/toast/toast';
++
++@Component({
++  selector: 'app-root',
++  standalone: true,
++  imports: [RouterOutlet, NavbarComponent, ToastComponent],
++  templateUrl: './app.html',
++  styleUrl: './app.scss'
++})
++export class App {
++  title = 'supermercado-app';
++}
+\ No newline at end of file
+diff --git a/src/app/components/navbar/navbar.html b/src/app/components/navbar/navbar.html
+index a1c7ba7..19b493a 100644
+--- a/src/app/components/navbar/navbar.html
++++ b/src/app/components/navbar/navbar.html
+@@ -1,23 +1,143 @@
+-<nav class="navbar">
+-    <div class="navbar-brand">
+-        <a routerLink="/" class="logo">FreshMarket</a>
++<nav class="navbar" [class.navbar--menu-open]="isMobileMenuOpen()" aria-label="Navegaci├│n principal">
++
++    <div class="navbar__brand">
++        <a routerLink="/" class="navbar__logo" aria-label="FreshMarket ÔÇö Ir al inicio" (click)="closeMobileMenu()">
++            <span class="navbar__logo-icon" aria-hidden="true">
++                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
++                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                        d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
++                </svg>
++            </span>
++            <span class="navbar__logo-text">
++                <span class="navbar__logo-fresh">Fresh</span><span class="navbar__logo-market">Market</span>
++            </span>
++        </a>
+     </div>
+ 
+-    <ul class="navbar-menu">
+-        <li><a routerLink="/category/frutas" routerLinkActive="active">Frutas</a></li>
+-        <li><a routerLink="/category/lacteos" routerLinkActive="active">L├ícteos</a></li>
+-        <li><a routerLink="/category/abarrotes" routerLinkActive="active">Abarrotes</a></li>
++    <ul class="navbar__menu" role="menubar" [class.navbar__menu--open]="isMobileMenuOpen()"
++        aria-label="Categor├¡as de productos">
++        <li role="none">
++            <a role="menuitem" routerLink="/category/frutas" routerLinkActive="active" (click)="closeMobileMenu()">
++                {{ 'NAVBAR.FRUITS' | translate }}
++            </a>
++        </li>
++        <li role="none">
++            <a role="menuitem" routerLink="/category/vegetales" routerLinkActive="active" (click)="closeMobileMenu()">
++                {{ 'NAVBAR.VEGETABLES' | translate }}
++            </a>
++        </li>
++        <li role="none">
++            <a role="menuitem" routerLink="/category/carnes" routerLinkActive="active" (click)="closeMobileMenu()">
++                {{ 'NAVBAR.MEATS' | translate }}
++            </a>
++        </li>
++        <li role="none">
++            <a role="menuitem" routerLink="/category/lacteos" routerLinkActive="active" (click)="closeMobileMenu()">
++                {{ 'NAVBAR.DAIRY' | translate }}
++            </a>
++        </li>
++        <li role="none">
++            <a role="menuitem" routerLink="/category/abarrotes" routerLinkActive="active" (click)="closeMobileMenu()">
++                {{ 'NAVBAR.GROCERIES' | translate }}
++            </a>
++        </li>
++
++        <li class="navbar__mobile-search" role="none" aria-hidden="false">
++            <form role="search" (submit)="$event.preventDefault(); executeSearch(mobileSearchInput.value)">
++                <input type="search" [placeholder]="'NAVBAR.SEARCH_PLACEHOLDER' | translate"
++                    [attr.aria-label]="'NAVBAR.SEARCH_ARIA' | translate" #mobileSearchInput />
++                <button type="submit" [attr.aria-label]="'NAVBAR.SEARCH_BTN' | translate">
++                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
++                    </svg>
++                </button>
++            </form>
++        </li>
+     </ul>
+ 
+-    <div class="navbar-actions">
+-        <div class="search-bar">
+-            <input type="text" placeholder="Buscar productos..." #searchInput
+-                (keyup.enter)="executeSearch(searchInput.value)">
+-            <button (click)="executeSearch(searchInput.value)">Buscar</button>
++    @if (isMobileMenuOpen()) {
++    <div class="navbar__overlay" aria-hidden="true" (click)="closeMobileMenu()"></div>
++    }
++    <div class="navbar__actions">
++
++        <!-- Desktop search -->
++        <form class="navbar__search" role="search" (submit)="$event.preventDefault(); executeSearch(searchInput.value)">
++            <input type="search" [placeholder]="'NAVBAR.SEARCH_PLACEHOLDER' | translate"
++                [attr.aria-label]="'NAVBAR.SEARCH_ARIA' | translate" #searchInput />
++            <button type="submit" [attr.aria-label]="'NAVBAR.SEARCH_BTN' | translate">
++                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
++                </svg>
++            </button>
++        </form>
++
++        <div class="navbar__settings" role="none">
++            <button class="navbar__settings-btn" id="settings-toggle" [attr.aria-label]="'NAVBAR.SETTINGS' | translate"
++                [attr.aria-expanded]="isSettingsOpen()" aria-haspopup="true" aria-controls="settings-panel"
++                (click)="toggleSettings()" [class.active]="isSettingsOpen()">
++                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
++                    </path>
++                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
++                </svg>
++            </button>
++
++            @if (isSettingsOpen()) {
++            <div class="navbar__dropdown" id="settings-panel" role="dialog" aria-labelledby="settings-toggle"
++                aria-modal="false">
++                <div class="dropdown__header">
++                    <span class="dropdown__title">{{ 'NAVBAR.SETTINGS' | translate }}</span>
++                </div>
++                <div class="dropdown__body">
++                    <div class="dropdown__item">
++                        <span class="dropdown__label">{{ 'NAVBAR.LANG' | translate }}</span>
++                        <div class="lang-selector" role="group" [attr.aria-label]="'NAVBAR.LANG' | translate">
++                            <button (click)="changeLang('es')" [class.active]="currentLang() === 'es'"
++                                [attr.aria-pressed]="currentLang() === 'es'" aria-label="Espa├▒ol">
++                                ­ƒç▓­ƒç¢ ES
++                            </button>
++                            <button (click)="changeLang('us')" [class.active]="currentLang() === 'us'"
++                                [attr.aria-pressed]="currentLang() === 'us'" aria-label="English">
++                                ­ƒç║­ƒç© US
++                            </button>
++                        </div>
++                    </div>
++                </div>
++            </div>
++            }
++
++            @if (isSettingsOpen()) {
++            <div class="settings-overlay" aria-hidden="true" (click)="closeSettings()">
++            </div>
++            }
+         </div>
+-        <button class="cart-button" routerLink="/cart">
+-            ­ƒøÆ
+-            <span class="cart-badge">{{ cartService.totalItems() }}</span>
++
++        <button class="navbar__cart" routerLink="/cart" [attr.aria-label]="'NAVBAR.CART_ARIA' | translate"
++            id="navbar-cart-btn">
++            <svg class="navbar__cart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
++                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
++                </path>
++            </svg>
++            @if (cartService.totalItems() > 0) {
++            <span class="navbar__cart-badge" aria-live="polite" aria-atomic="true">
++                {{ cartService.totalItems() }}
++            </span>
++            }
+         </button>
++
++        <button class="navbar__hamburger" id="mobile-menu-toggle"
++            [attr.aria-label]="isMobileMenuOpen() ? 'Cerrar men├║' : 'Abrir men├║'"
++            [attr.aria-expanded]="isMobileMenuOpen()" aria-controls="navbar-menu" (click)="toggleMobileMenu()"
++            [class.active]="isMobileMenuOpen()">
++            <span class="hamburger__bar"></span>
++            <span class="hamburger__bar"></span>
++            <span class="hamburger__bar"></span>
++        </button>
++
+     </div>
+ </nav>
+\ No newline at end of file
+diff --git a/src/app/components/navbar/navbar.scss b/src/app/components/navbar/navbar.scss
+index e65734b..0a6ec67 100644
+--- a/src/app/components/navbar/navbar.scss
++++ b/src/app/components/navbar/navbar.scss
+@@ -1,118 +1,783 @@
++@use 'sass:color';
++@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
++
++// Variables
++$brand-green: #27ae60;
++$brand-green-dark: #1e8449;
++$brand-green-light: #e8f8f0;
++$text-dark: #1a1a2e;
++$text-mid: #4a5568;
++$text-muted: #a0aec0;
++$surface: rgba(255, 255, 255, 0.92);
++$border-light: rgba(0, 0, 0, 0.06);
++$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
++$shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10);
++$shadow-green: 0 6px 20px rgba(39, 174, 96, 0.30);
++$radius-pill: 9999px;
++$radius-md: 14px;
++$transition-fast: 0.2s ease;
++$transition-base: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
++$navbar-height: 70px;
++$font: 'Inter', sans-serif;
++
++// Keyframes
++@keyframes popIn {
++  0% {
++    transform: scale(0.92) translateY(-8px);
++    opacity: 0;
++  }
++
++  100% {
++    transform: scale(1) translateY(0);
++    opacity: 1;
++  }
++}
++
++@keyframes badgePop {
++  0% {
++    transform: scale(0);
++    opacity: 0;
++  }
++
++  70% {
++    transform: scale(1.25);
++  }
++
++  100% {
++    transform: scale(1);
++    opacity: 1;
++  }
++}
++
++@keyframes drawerSlide {
++  from {
++    transform: translateX(100%);
++    opacity: 0;
++  }
++
++  to {
++    transform: translateX(0);
++    opacity: 1;
++  }
++}
++
++@keyframes overlayFade {
++  from {
++    opacity: 0;
++  }
++
++  to {
++    opacity: 1;
++  }
++}
++
++// root
+ .navbar {
+-    display: flex;
+-    justify-content: space-between;
+-    align-items: center;
+-    padding: 1rem 2rem;
+-    background-color: #ffffff;
+-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+-    position: sticky;
+-    top: 0;
+-    z-index: 1000;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  height: $navbar-height;
++  padding: 0 2rem;
++  background: $surface;
++  backdrop-filter: blur(20px);
++  -webkit-backdrop-filter: blur(20px);
++  border-bottom: 1px solid $border-light;
++  box-shadow: $shadow-sm;
++  position: sticky;
++  top: 0;
++  z-index: 1000;
++  font-family: $font;
++  gap: 1.5rem;
+ }
+ 
+-.logo {
+-    font-size: 1.5rem;
+-    font-weight: bold;
+-    color: #2c3e50;
+-    text-decoration: none;
++// Logo
++.navbar__brand {
++  flex-shrink: 0;
+ }
+ 
+-.navbar-menu {
+-    display: flex;
+-    list-style: none;
+-    gap: 1.5rem;
+-    margin: 0;
+-    padding: 0;
++.navbar__logo {
++  display: flex;
++  align-items: center;
++  gap: 0.6rem;
++  text-decoration: none;
++  outline-offset: 4px;
++
++  &:focus-visible {
++    outline: 2px solid $brand-green;
++    border-radius: 8px;
++  }
++
++  &:hover .navbar__logo-icon {
++    transform: rotate(-8deg) scale(1.1);
++  }
+ }
+ 
+-.navbar-menu a {
+-    text-decoration: none;
+-    color: #34495e;
+-    font-weight: 500;
++.navbar__logo-icon {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 38px;
++  height: 38px;
++  background: linear-gradient(135deg, $brand-green, $brand-green-dark);
++  border-radius: 10px;
++  color: #fff;
++  flex-shrink: 0;
++  transition: transform $transition-base;
++  box-shadow: 0 3px 10px rgba(39, 174, 96, 0.35);
++
++  svg {
++    width: 20px;
++    height: 20px;
++  }
+ }
+ 
+-.navbar-menu a.active {
+-    color: #27ae60;
+-    border-bottom: 2px solid #27ae60;
++.navbar__logo-text {
++  font-size: 1.35rem;
++  font-weight: 800;
++  letter-spacing: -0.04em;
++  line-height: 1;
+ }
+ 
+-.navbar-actions {
+-    display: flex;
+-    align-items: center;
+-    gap: 1.5rem;
++.navbar__logo-fresh {
++  color: $brand-green;
+ }
+ 
+-.search-bar {
++.navbar__logo-market {
++  color: $text-dark;
++}
++
++// Menu
++.navbar__menu {
++  display: flex;
++  align-items: center;
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  gap: 0.25rem;
++  flex: 1;
++  justify-content: center;
++
++  li {
++    display: flex;
++  }
++
++  a {
+     display: flex;
+     align-items: center;
+-    gap: 0;
+-    border-radius: 20px;
+-    overflow: hidden;
+-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+-    border: 1px solid #e0e0e0;
+-    transition: all 0.3s ease;
++    gap: 0.35rem;
++    padding: 0.5rem 0.85rem;
++    border-radius: 10px;
++    text-decoration: none;
++    color: $text-mid;
++    font-weight: 600;
++    font-size: 0.9rem;
++    white-space: nowrap;
++    transition:
++      color $transition-fast,
++      background-color $transition-fast;
++    position: relative;
++    outline-offset: 3px;
++
++    &:focus-visible {
++      outline: 2px solid $brand-green;
++    }
++
++    // Underline
++    &::after {
++      content: '';
++      position: absolute;
++      bottom: 2px;
++      left: 50%;
++      transform: translateX(-50%) scaleX(0);
++      width: calc(100% - 1.7rem);
++      height: 2px;
++      background: $brand-green;
++      border-radius: 2px;
++      transition: transform $transition-base;
++      transform-origin: center;
++    }
++
++    &:hover {
++      color: $text-dark;
++      background-color: $brand-green-light;
++
++      &::after {
++        transform: translateX(-50%) scaleX(1);
++      }
++    }
++
++    &.active {
++      color: $brand-green;
++      background-color: $brand-green-light;
++      font-weight: 700;
++
++      &::after {
++        transform: translateX(-50%) scaleX(1);
++      }
++    }
++  }
++
++  .navbar__mobile-search {
++    display: none;
++  }
++}
++
++.menu-icon {
++  font-size: 0.95rem;
++  line-height: 1;
++  flex-shrink: 0;
+ }
+ 
+-.search-bar:focus-within {
+-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+-    border-color: #3498db;
++// Actions
++.navbar__actions {
++  display: flex;
++  align-items: center;
++  gap: 0.75rem;
++  flex-shrink: 0;
+ }
+ 
+-.search-bar input {
+-    padding: 0.6rem 1rem;
++// Search
++.navbar__search {
++  display: flex;
++  align-items: center;
++  background: #f1f5f9;
++  border-radius: $radius-pill;
++  border: 1.5px solid transparent;
++  padding: 0.2rem 0.2rem 0.2rem 0.2rem;
++  transition:
++    border-color $transition-base,
++    background $transition-base,
++    box-shadow $transition-base;
++
++  &:focus-within {
++    background: #fff;
++    border-color: rgba(39, 174, 96, 0.4);
++    box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.12);
++  }
++
++  input {
+     border: none;
+     outline: none;
+-    width: 250px;
+-    font-size: 0.95rem;
+-    background-color: #f9f9f9;
+-}
++    background: transparent;
++    color: $text-dark;
++    font-family: $font;
++    font-size: 0.9rem;
++    padding: 0.45rem 0.75rem;
++    width: 190px;
++    transition: width $transition-base;
+ 
+-.search-bar input:focus {
+-    background-color: white;
+-}
++    &::placeholder {
++      color: $text-muted;
++    }
++
++    &:focus {
++      width: 240px;
++    }
++  }
+ 
+-.search-bar button {
+-    padding: 0.6rem 1.2rem;
+-    background-color: #3498db;
+-    color: white;
++  button {
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    width: 34px;
++    height: 34px;
++    background: $brand-green;
++    color: #fff;
+     border: none;
++    border-radius: $radius-pill;
+     cursor: pointer;
+-    font-weight: 600;
+-    transition: background-color 0.2s;
+-    outline: none;
++    flex-shrink: 0;
++    transition:
++      background $transition-fast,
++      transform $transition-fast,
++      box-shadow $transition-fast;
++
++    svg {
++      width: 16px;
++      height: 16px;
++    }
++
++    &:hover,
++    &:focus-visible {
++      background: $brand-green-dark;
++      transform: scale(1.08);
++      box-shadow: $shadow-green;
++    }
++
++    &:focus-visible {
++      outline: 2px solid $brand-green;
++      outline-offset: 3px;
++    }
++  }
++}
++
++// Settings
++.navbar__settings {
++  position: relative;
++  // Por encima del overlay (z-index 500) para que los clics en el
++  // bot├│n y el dropdown no sean interceptados por el overlay
++  z-index: 1001;
++}
++
++.navbar__settings-btn {
++  width: 40px;
++  height: 40px;
++  border-radius: 50%;
++  border: 1.5px solid $border-light;
++  background: transparent;
++  color: $text-mid;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  cursor: pointer;
++  transition:
++    color $transition-fast,
++    background $transition-fast,
++    border-color $transition-fast,
++    transform $transition-fast;
++
++  svg {
++    width: 20px;
++    height: 20px;
++    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
++  }
++
++  &:hover,
++  &.active {
++    color: $brand-green;
++    background: $brand-green-light;
++    border-color: rgba(39, 174, 96, 0.3);
++
++    svg {
++      transform: rotate(60deg);
++    }
++  }
++
++  &:focus-visible {
++    outline: 2px solid $brand-green;
++    outline-offset: 3px;
++  }
++}
++
++// Overlay transparente que cubre la p├ígina cuando el dropdown est├í abierto.
++// z-index menor que .navbar__settings (1001) ÔåÆ los clics en el
++// bot├│n/dropdown pasan por encima del overlay sin cerrarlo.
++// Cualquier clic fuera del contenedor de settings activa el overlay ÔåÆ closeSettings().
++.settings-overlay {
++  position: fixed;
++  inset: 0;
++  z-index: 500;
++  background: transparent;
++  cursor: default;
++}
++
++// Dropdown
++.navbar__dropdown {
++  position: absolute;
++  top: calc(100% + 10px);
++  right: 0;
++  width: 240px;
++  background: rgba(255, 255, 255, 0.97);
++  backdrop-filter: blur(16px);
++  -webkit-backdrop-filter: blur(16px);
++  border-radius: $radius-md;
++  border: 1px solid rgba(255, 255, 255, 0.7);
++  box-shadow: $shadow-md;
++  padding: 1rem;
++  animation: popIn 0.22s $transition-base forwards;
++  transform-origin: top right;
++  z-index: 200;
+ }
+ 
+-.search-bar button:hover {
+-    background-color: #2980b9;
++.dropdown__header {
++  padding-bottom: 0.75rem;
++  margin-bottom: 0.75rem;
++  border-bottom: 1px solid #f1f5f9;
+ }
+ 
+-.cart-button {
+-    background-color: #27ae60;
+-    color: white;
++.dropdown__title {
++  font-weight: 700;
++  font-size: 0.95rem;
++  color: $text-dark;
++}
++
++.dropdown__body {
++  display: flex;
++  flex-direction: column;
++  gap: 0.75rem;
++}
++
++.dropdown__item {
++  display: flex;
++  flex-direction: column;
++  gap: 0.5rem;
++}
++
++.dropdown__label {
++  font-size: 0.75rem;
++  font-weight: 700;
++  color: $text-muted;
++  text-transform: uppercase;
++  letter-spacing: 0.08em;
++}
++
++// Language Selector
++.lang-selector {
++  display: flex;
++  background: #f1f5f9;
++  border-radius: 10px;
++  padding: 3px;
++  gap: 3px;
++
++  button {
++    flex: 1;
++    padding: 0.45rem 0.5rem;
+     border: none;
+-    padding: 0.6rem 1.2rem;
+-    border-radius: 20px;
++    background: transparent;
++    color: $text-mid;
++    border-radius: 8px;
+     cursor: pointer;
+-    font-size: 1rem;
+     font-weight: 600;
+-    display: flex;
+-    align-items: center;
+-    gap: 0.5rem;
+-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+-    transition: all 0.3s ease;
++    font-size: 0.85rem;
++    transition:
++      background $transition-fast,
++      color $transition-fast,
++      box-shadow $transition-fast;
++    font-family: $font;
++
++    &:hover {
++      color: $text-dark;
++    }
++
++    &.active {
++      background: #fff;
++      color: $brand-green;
++      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
++    }
++
++    &:focus-visible {
++      outline: 2px solid $brand-green;
++      outline-offset: 2px;
++    }
++  }
+ }
+ 
+-.cart-button:hover {
+-    background-color: #fddd2a;
++// Cart Button
++.navbar__cart {
++  position: relative;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: 44px;
++  height: 44px;
++  background: linear-gradient(135deg, $brand-green, $brand-green-dark);
++  color: #fff;
++  border: none;
++  border-radius: 12px;
++  cursor: pointer;
++  box-shadow: 0 3px 10px rgba(39, 174, 96, 0.30);
++  transition:
++    transform $transition-fast,
++    box-shadow $transition-fast,
++    border-radius $transition-fast;
++
++  &:hover,
++  &:focus-visible {
+     transform: translateY(-2px);
+-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
++    box-shadow: $shadow-green;
++    border-radius: 14px;
++  }
++
++  &:active {
++    transform: translateY(0);
++  }
++
++  &:focus-visible {
++    outline: 2px solid $brand-green;
++    outline-offset: 3px;
++  }
++
++  svg {
++    flex-shrink: 0;
++    transition: transform 0.25s ease;
++  }
++
++  &:hover svg {
++    transform: rotate(-20deg) translateX(0px);
++  }
++
++  span {
++    white-space: nowrap;
++  }
++}
++
++.navbar__cart-icon {
++  width: 20px;
++  height: 20px;
++  flex-shrink: 0;
++}
++
++.navbar__cart-badge {
++  position: absolute;
++  top: -6px;
++  right: -6px;
++  min-width: 18px;
++  height: 18px;
++  padding: 0 4px;
++  background: #e74c3c;
++  color: #fff;
++  font-size: 0.7rem;
++  font-weight: 800;
++  border-radius: $radius-pill;
++  border: 2px solid #fff;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  animation: badgePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
++  box-shadow: 0 2px 6px rgba(231, 76, 60, 0.35);
++  line-height: 1;
++}
++
++// Boton Hamburgesa
++.navbar__hamburger {
++  display: none;
++  flex-direction: column;
++  justify-content: center;
++  align-items: center;
++  gap: 5px;
++  width: 40px;
++  height: 40px;
++  background: transparent;
++  border: 1.5px solid $border-light;
++  border-radius: 10px;
++  cursor: pointer;
++  padding: 0;
++  transition: background $transition-fast, border-color $transition-fast;
++
++  &:focus-visible {
++    outline: 2px solid $brand-green;
++    outline-offset: 3px;
++  }
++
++  &:hover {
++    background: $brand-green-light;
++    border-color: rgba(39, 174, 96, 0.3);
++  }
++}
++
++.hamburger__bar {
++  display: block;
++  width: 18px;
++  height: 2px;
++  background: $text-mid;
++  border-radius: 2px;
++  transition:
++    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
++    opacity 0.2s ease,
++    width 0.3s ease;
++  transform-origin: center;
++
++  .navbar__hamburger.active & {
++    &:nth-child(1) {
++      transform: translateY(7px) rotate(45deg);
++    }
++
++    &:nth-child(2) {
++      opacity: 0;
++      width: 0;
++    }
++
++    &:nth-child(3) {
++      transform: translateY(-7px) rotate(-45deg);
++    }
++  }
+ }
+ 
+-.cart-badge {
+-    background-color: #e74c3c;
+-    color: white;
+-    border-radius: 50%;
+-    padding: 0.2rem 0.6rem;
+-    font-size: 0.8rem;
+-    font-weight: bold;
++// Overlay Mobile
++.navbar__overlay {
++  position: fixed;
++  inset: 0;
++  top: $navbar-height;
++  background: rgba(15, 23, 42, 0.45);
++  backdrop-filter: blur(2px);
++  z-index: 990;
++  animation: overlayFade 0.25s ease forwards;
++}
++
++// Responsive: Tablet
++@media (max-width: 1024px) {
++  .navbar {
++    padding: 0 1.5rem;
++    gap: 1rem;
++  }
++
++  .navbar__menu a {
++    font-size: 0.85rem;
++    padding: 0.45rem 0.65rem;
++  }
++
++  .navbar__search input {
++    width: 150px;
++
++    &:focus {
++      width: 190px;
++    }
++  }
++}
++
++// Responsive: Mobile (Ôëñ768px)
++@media (max-width: 768px) {
++
++  .navbar {
++    padding: 0 1.25rem;
++    gap: 0.75rem;
++  }
++
++  .navbar__search {
++    display: none;
++  }
++
++  .navbar__hamburger {
++    display: flex;
++  }
++
++  // Mobile drawer
++  .navbar__menu {
++    position: fixed;
++    top: $navbar-height;
++    right: 0;
++    bottom: 0;
++    width: min(320px, 85vw);
++    background: #fff;
++    flex-direction: column;
++    align-items: stretch;
++    justify-content: flex-start;
++    padding: 1.5rem 1rem 2rem;
++    gap: 0.25rem;
++    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
++    z-index: 1000;
++    overflow-y: auto;
++    transform: translateX(100%);
++    opacity: 0;
++    pointer-events: none;
++    transition:
++      transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
++      opacity 0.25s ease;
++
++    // Open state
++    &--open {
++      transform: translateX(0);
++      opacity: 1;
++      pointer-events: auto;
++    }
++
++    li {
++      width: 100%;
++    }
++
++    a {
++      width: 100%;
++      font-size: 1rem;
++      padding: 0.85rem 1rem;
++      border-radius: 12px;
++      gap: 0.75rem;
++
++      &::after {
++        display: none;
++      }
++
++      &:hover {
++        background: $brand-green-light;
++      }
++
++      &.active {
++        background: $brand-green-light;
++        color: $brand-green;
++      }
++    }
++
++    // Mobile search
++    .navbar__mobile-search {
++      display: flex;
++      margin-top: 1rem;
++      padding-top: 1rem;
++      border-top: 1px solid #f1f5f9;
++      width: 100%;
++
++      form {
++        display: flex;
++        width: 100%;
++        background: #f1f5f9;
++        border-radius: $radius-pill;
++        border: 1.5px solid transparent;
++        padding: 0.2rem;
++        transition: border-color $transition-base, box-shadow $transition-base;
++
++        &:focus-within {
++          border-color: rgba(39, 174, 96, 0.4);
++          box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.12);
++          background: #fff;
++        }
++      }
++
++      input {
++        flex: 1;
++        border: none;
++        outline: none;
++        background: transparent;
++        font-size: 0.95rem;
++        font-family: $font;
++        color: $text-dark;
++        padding: 0.55rem 0.75rem;
++
++        &::placeholder {
++          color: $text-muted;
++        }
++      }
++
++      button {
++        display: flex;
++        align-items: center;
++        justify-content: center;
++        width: 36px;
++        height: 36px;
++        background: $brand-green;
++        color: #fff;
++        border: none;
++        border-radius: $radius-pill;
++        cursor: pointer;
++        flex-shrink: 0;
++        transition: background $transition-fast;
++
++        svg {
++          width: 16px;
++          height: 16px;
++        }
++
++        &:hover {
++          background: $brand-green-dark;
++        }
++
++        &:focus-visible {
++          outline: 2px solid $brand-green;
++          outline-offset: 2px;
++        }
++      }
++    }
++  }
++
++  .navbar__actions {
++    gap: 0.5rem;
++  }
++}
++
++// Responsive: Mobile (Ôëñ480px)
++@media (max-width: 480px) {
++  .navbar {
++    padding: 0 1rem;
++  }
++
++  .navbar__logo-text {
++    font-size: 1.15rem;
++  }
+ }
+\ No newline at end of file
+diff --git a/src/app/components/navbar/navbar.ts b/src/app/components/navbar/navbar.ts
+index 414c3e3..d22f848 100644
+--- a/src/app/components/navbar/navbar.ts
++++ b/src/app/components/navbar/navbar.ts
+@@ -1,21 +1,67 @@
+-import { Component, inject } from '@angular/core';
++import {
++  Component,
++  inject,
++  signal,
++  HostListener,
++  computed,
++} from '@angular/core';
+ import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+ import { CartService } from '../../services/cart.service';
++import { TranslationService } from '../../services/translation.service';
++import { TranslatePipe } from '../../pipes/translate.pipe';
+ 
+ @Component({
+   selector: 'app-navbar',
+   standalone: true,
+-  imports: [RouterLink, RouterLinkActive],
++  imports: [RouterLink, RouterLinkActive, TranslatePipe],
+   templateUrl: './navbar.html',
+-  styleUrl: './navbar.scss'
++  styleUrl: './navbar.scss',
+ })
+ export class NavbarComponent {
+   cartService = inject(CartService);
+   router = inject(Router);
++  translationService = inject(TranslationService);
++
++  isSettingsOpen = signal(false);
++  isMobileMenuOpen = signal(false);
++  currentLang = computed(() => this.translationService.currentLang());
+ 
+   executeSearch(term: string): void {
+     if (term.trim() !== '') {
++      this.isMobileMenuOpen.set(false);
+       this.router.navigate(['/search'], { queryParams: { q: term } });
+     }
+   }
++
++  /** Alterna el dropdown. Sin stopPropagation ÔÇö el overlay se encarga de cerrar. */
++  toggleSettings(): void {
++    this.isSettingsOpen.update((v) => !v);
++  }
++
++  /** Cierra el dropdown (llamado por el overlay transparente). */
++  closeSettings(): void {
++    this.isSettingsOpen.set(false);
++  }
++
++  toggleMobileMenu(): void {
++    this.isMobileMenuOpen.update((v) => !v);
++    document.body.style.overflow = this.isMobileMenuOpen() ? 'hidden' : '';
++  }
++
++  closeMobileMenu(): void {
++    this.isMobileMenuOpen.set(false);
++    document.body.style.overflow = '';
++  }
++
++  changeLang(lang: 'es' | 'us'): void {
++    this.translationService.setLanguage(lang);
++    this.isSettingsOpen.set(false);
++  }
++
++  /** Solo se mantiene para cerrar con Escape. No hay listener de document:click. */
++  @HostListener('document:keydown.escape')
++  onEscapeKey(): void {
++    if (this.isSettingsOpen()) this.isSettingsOpen.set(false);
++    if (this.isMobileMenuOpen()) this.closeMobileMenu();
++  }
+ }
+\ No newline at end of file
+diff --git a/src/app/components/product-card/product-card.html b/src/app/components/product-card/product-card.html
+index 061aea3..5465a52 100644
+--- a/src/app/components/product-card/product-card.html
++++ b/src/app/components/product-card/product-card.html
+@@ -1,18 +1,43 @@
+-<article class="product-card">
+-    <div class="product-image-container">
+-        <img [src]="product().imageUrl" [alt]="product().name" class="product-image">
+-        <span class="category-badge">{{ product().category }}</span>
+-    </div>
++<article class="product-card" [class.product-card--on-sale]="hasDiscount()">
++
++  <div class="product-card__image-wrap">
++    <img [src]="product().imageUrl" [alt]="product().name | translate" class="product-card__image" loading="lazy" />
++
++    <span class="product-card__badge product-card__badge--category">
++      {{ product().category | translate }}
++    </span>
++
++    @if (hasDiscount()) {
++    <span class="product-card__badge product-card__badge--sale" aria-label="Producto en oferta">
++      -{{ discountPercent() }}%
++    </span>
++    }
++  </div>
+ 
+-    <div class="product-details">
+-        <h3 class="product-title">{{ product().name }}</h3>
++  <div class="product-card__body">
+ 
+-        <div class="product-footer">
+-            <p class="price">{{ product().price | currency:'USD' }}</p>
+-            <button (click)="onAddToCart()" class="btn-add" aria-label="Agregar al carrito">
+-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cart-icon"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+-                <span>Agregar</span>
+-            </button>
+-        </div>
++    <h3 class="product-card__title">{{ product().name | translate }}</h3>
++
++    <div class="product-card__footer">
++      <div class="product-card__pricing">
++        <span class="product-card__price">{{ product().price | currency:'USD' }}</span>
++        @if (hasDiscount()) {
++        <span class="product-card__original-price" aria-label="Precio original">
++          {{ product().originalPrice | currency:'USD' }}
++        </span>
++        }
++      </div>
++
++      <button (click)="onAddToCart()" class="product-card__btn" [attr.aria-label]="'PRODUCT.ADD_ARIA' | translate">
++        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
++          stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
++          <circle cx="9" cy="21" r="1"></circle>
++          <circle cx="20" cy="21" r="1"></circle>
++          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
++        </svg>
++        <span>{{ 'PRODUCT.ADD_TO_CART' | translate }}</span>
++      </button>
+     </div>
++
++  </div>
+ </article>
+\ No newline at end of file
+diff --git a/src/app/components/product-card/product-card.scss b/src/app/components/product-card/product-card.scss
+index 6d230c6..53ecb00 100644
+--- a/src/app/components/product-card/product-card.scss
++++ b/src/app/components/product-card/product-card.scss
+@@ -1,160 +1,234 @@
++@use 'sass:color';
++
++// variables
++$green: #10b981;
++$green-dark: #059669;
++$green-light: #ecfdf5;
++$red-sale: #ef4444;
++$red-sale-bg: #fff1f1;
++$text-dark: #111827;
++$text-mid: #4b5563;
++$text-muted: #9ca3af;
++$surface: #ffffff;
++$radius-card: 16px;
++$radius-badge: 20px;
++$radius-btn: 12px;
++$shadow-card: 0 2px 8px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
++$shadow-hover: 0 16px 32px rgba(0, 0, 0, 0.10), 0 6px 12px rgba(0, 0, 0, 0.05);
++$transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
++
++// host
+ :host {
+   display: block;
++  height: 100%;
+ }
+ 
+-$primary-color: #10b981;
+-$primary-hover: #059669;
+-$text-main: #1f2937;
+-$text-muted: #6b7280;
+-$card-bg: #ffffff;
+-$shadow-default: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+-$shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+-$transition-speed: 0.3s;
+-$border-radius: 16px;
+-
++// card
+ .product-card {
+-  background: $card-bg;
+-  border-radius: $border-radius;
+-  overflow: hidden;
+-  box-shadow: $shadow-default;
+-  transition: transform $transition-speed cubic-bezier(0.4, 0, 0.2, 1), box-shadow $transition-speed cubic-bezier(0.4, 0, 0.2, 1);
+   display: flex;
+   flex-direction: column;
+   height: 100%;
+-  position: relative;
+-  border: 1px solid rgba(0, 0, 0, 0.04);
+-  background: linear-gradient(to bottom, #ffffff, #f9fafb);
++  background: $surface;
++  border-radius: $radius-card;
++  border: 1px solid rgba(0, 0, 0, 0.05);
++  box-shadow: $shadow-card;
++  overflow: hidden;
++  transition:
++    transform $transition,
++    box-shadow $transition;
++  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+ 
+   &:hover {
+-    transform: translateY(-6px);
++    transform: translateY(-5px);
+     box-shadow: $shadow-hover;
+ 
+-    .product-image {
+-      transform: scale(1.08);
++    .product-card__image {
++      transform: scale(1.07);
+     }
+ 
+-    .btn-add {
+-      background: $primary-hover;
+-      box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
++    .product-card__btn {
++      background: $green-dark;
+     }
+   }
++
++  &--on-sale {
++    border-color: rgba(239, 68, 68, 0.15);
++  }
+ }
+ 
+-.product-image-container {
++.product-card__image-wrap {
+   position: relative;
+   width: 100%;
+-  padding-top: 80%;
+-  /* Prominent slightly wide aspect ratio */
++  padding-top: 75%;
++  background: #f3f4f6;
+   overflow: hidden;
+-  background-color: #f3f4f6;
+-  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+-
+-  .product-image {
+-    position: absolute;
+-    top: 0;
+-    left: 0;
+-    width: 100%;
+-    height: 100%;
+-    object-fit: cover;
+-    background: #ffffff;
+-    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+-  }
++  flex-shrink: 0;
++}
++
++.product-card__image {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+ }
+ 
+-.category-badge {
++// Insignias
++.product-card__badge {
+   position: absolute;
+-  top: 12px;
+-  right: 12px;
+-  background: rgba(255, 255, 255, 0.85);
+-  backdrop-filter: blur(8px);
+-  color: $primary-hover;
+-  font-size: 0.75rem;
++  font-size: 0.7rem;
+   font-weight: 700;
++  letter-spacing: 0.04em;
+   text-transform: uppercase;
+-  padding: 6px 14px;
+-  border-radius: 24px;
+-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+-  border: 1px solid rgba(255, 255, 255, 0.5);
+-  letter-spacing: 0.05em;
++  padding: 4px 10px;
++  border-radius: $radius-badge;
++  line-height: 1;
++  white-space: nowrap;
+   z-index: 10;
+-  transition: all 0.3s ease;
++
++  &--category {
++    top: 10px;
++    right: 10px;
++    background: rgba(255, 255, 255, 0.88);
++    backdrop-filter: blur(8px);
++    color: $green-dark;
++    border: 1px solid rgba(255, 255, 255, 0.5);
++    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
++  }
++
++  &--sale {
++    top: 10px;
++    left: 10px;
++    background: $red-sale;
++    color: #fff;
++    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
++    animation: salePopIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
++  }
+ }
+ 
+-.product-details {
+-  padding: 24px 20px;
++@keyframes salePopIn {
++  from {
++    transform: scale(0.6);
++    opacity: 0;
++  }
++
++  to {
++    transform: scale(1);
++    opacity: 1;
++  }
++}
++
++// Body
++.product-card__body {
+   display: flex;
+   flex-direction: column;
+-  flex-grow: 1;
++  flex: 1;
++  padding: 16px 18px 18px;
++  gap: 12px;
+ }
+ 
+-.product-title {
+-  margin: 0 0 16px 0;
+-  font-size: 1.125rem;
+-  color: $text-main;
++// T├¡tulo
++.product-card__title {
++  font-size: 0.95rem;
+   font-weight: 700;
+-  line-height: 1.4;
+-  flex-grow: 1;
++  color: $text-dark;
++  letter-spacing: -0.01em;
++  line-height: 1.45;
++  margin: 0;
++
+   display: -webkit-box;
+   -webkit-line-clamp: 2;
++  line-clamp: 2;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+-  letter-spacing: -0.01em;
++  min-height: calc(0.95rem * 1.45 * 2);
+ }
+ 
+-.product-footer {
++// Footer
++.product-card__footer {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
++  gap: 10px;
+   margin-top: auto;
+-  gap: 12px;
+ }
+ 
+-.price {
+-  font-size: 1.35rem;
++// Precio
++.product-card__pricing {
++  display: flex;
++  flex-direction: column;
++  gap: 1px;
++  min-width: 0;
++}
++
++.product-card__price {
++  font-size: 1.2rem;
+   font-weight: 800;
+-  color: $primary-color;
+-  margin: 0;
++  color: $green;
+   letter-spacing: -0.02em;
++  line-height: 1;
++
++  .product-card--on-sale & {
++    color: $red-sale;
++  }
+ }
+ 
+-.btn-add {
+-  display: flex;
++.product-card__original-price {
++  font-size: 0.8rem;
++  font-weight: 500;
++  color: $text-muted;
++  text-decoration: line-through;
++  line-height: 1;
++}
++
++// Bot├│n agregar
++.product-card__btn {
++  display: inline-flex;
+   align-items: center;
+-  gap: 8px;
+-  background: $primary-color;
+-  color: white;
++  gap: 6px;
++  padding: 9px 14px;
++  background: $green;
++  color: #fff;
+   border: none;
+-  padding: 10px 18px;
+-  border-radius: 12px;
+-  font-size: 0.875rem;
+-  font-weight: 600;
++  border-radius: $radius-btn;
++  font-size: 0.82rem;
++  font-weight: 700;
++  font-family: inherit;
+   cursor: pointer;
+-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+-  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+-
+-  span {
+-    white-space: nowrap;
+-  }
++  white-space: nowrap;
++  flex-shrink: 0;
++  transition:
++    background $transition,
++    transform $transition,
++    box-shadow $transition;
++  box-shadow: 0 3px 8px rgba(16, 185, 129, 0.22);
+ 
+   &:hover {
+-    background: $primary-hover;
+-    transform: translateY(-2px) scale(1.02);
+-    box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
++    background: $green-dark;
++    transform: translateY(-2px);
++    box-shadow: 0 6px 14px rgba(16, 185, 129, 0.30);
+   }
+ 
+   &:active {
+-    transform: translateY(0) scale(0.98);
+-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
++    transform: translateY(0);
++  }
++
++  &:focus-visible {
++    outline: 2px solid $green;
++    outline-offset: 3px;
+   }
+ 
+   svg {
+-    width: 18px;
+-    height: 18px;
+-    transition: transform 0.3s ease;
++    flex-shrink: 0;
++    transition: transform 0.25s ease;
+   }
+ 
+   &:hover svg {
+-    transform: translateX(-2px) rotate(-10deg);
++    transform: rotate(-12deg) translateX(-1px);
++  }
++
++  span {
++    white-space: nowrap;
+   }
+ }
+\ No newline at end of file
+diff --git a/src/app/components/product-card/product-card.ts b/src/app/components/product-card/product-card.ts
+index 81732d9..dc92c50 100644
+--- a/src/app/components/product-card/product-card.ts
++++ b/src/app/components/product-card/product-card.ts
+@@ -1,11 +1,12 @@
+-import { Component, input, output } from '@angular/core';
++import { Component, input, output, computed } from '@angular/core';
+ import { Product } from '../../models/product.model';
+ import { CurrencyPipe } from '@angular/common';
++import { TranslatePipe } from '../../pipes/translate.pipe';
+ 
+ @Component({
+   selector: 'app-product-card',
+   standalone: true,
+-  imports: [CurrencyPipe],
++  imports: [CurrencyPipe, TranslatePipe],
+   templateUrl: './product-card.html',
+   styleUrl: './product-card.scss',
+ })
+@@ -14,6 +15,14 @@ export class ProductCard {
+ 
+   addToCart = output<Product>();
+ 
++  hasDiscount = computed(() => !!this.product().originalPrice);
++
++  discountPercent = computed(() => {
++    const p = this.product();
++    if (!p.originalPrice) return 0;
++    return Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
++  });
++
+   onAddToCart(): void {
+     this.addToCart.emit(this.product());
+   }
+diff --git a/src/app/components/product-list/product-list.html b/src/app/components/product-list/product-list.html
+index 50156dc..798e216 100644
+--- a/src/app/components/product-list/product-list.html
++++ b/src/app/components/product-list/product-list.html
+@@ -1,19 +1,89 @@
+ <section class="fresh-market-container">
+-    <div class="header-section">
+-        <h1>Productos Destacados</h1>
+-        <p>Explora nuestras ofertas frescas diarias.</p>
+-    </div>
+ 
+-    <div class="product-grid">
++  <section class="banner-section" aria-label="Promociones destacadas">
++
++    <article class="banner-card banner-card--yellow" id="banner-fruits-summer">
++      <div class="banner-media">
++        <img
++          src="assets/an2eaian2eaian2e.png"
++          alt="Naranjas, mangos y ciruelas frescas sobre fondo amarillo"
++          loading="eager"
++        />
++      </div>
++      <div class="banner-text banner-text--left">
++        <span class="banner-eyebrow">{{ 'HOME.BANNER_1_EYEBROW' | translate }}</span>
++        <h2 class="banner-title">{{ 'HOME.BANNER_1_TITLE' | translate }}</h2>
++        <p class="banner-subtitle">{{ 'HOME.BANNER_1_SUBTITLE' | translate }}</p>
++        <a routerLink="/category/frutas" class="banner-cta banner-cta--dark" id="cta-banner-fruits">
++          {{ 'HOME.BANNER_1_CTA' | translate }}
++          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
++          </svg>
++        </a>
++      </div>
++    </article>
++
++    <article class="banner-card banner-card--coral" id="banner-strawberry-kiwi">
++      <div class="banner-media">
++        <img
++          src="assets/qk5y7jqk5y7jqk5y.png"
++          alt="Fresas y kiwi frescos sobre fondo coral"
++          loading="lazy"
++        />
++      </div>
++      <div class="banner-text banner-text--right">
++        <span class="banner-eyebrow">{{ 'HOME.BANNER_2_EYEBROW' | translate }}</span>
++        <h2 class="banner-title">{{ 'HOME.BANNER_2_TITLE' | translate }}</h2>
++        <p class="banner-subtitle">{{ 'HOME.BANNER_2_SUBTITLE' | translate }}</p>
++        <a routerLink="/category/frutas" class="banner-cta banner-cta--light" id="cta-banner-strawberry">
++          {{ 'HOME.BANNER_2_CTA' | translate }}
++          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
++          </svg>
++        </a>
++      </div>
++    </article>
+ 
+-        @for (p of products(); track p.id) {
+-        <app-product-card [product]="p" (addToCart)="handleProductAddedToCart($event)">
+-        </app-product-card>
+-        } @empty {
+-        <div class="no-products-message">
+-            <p>Lo sentimos, no hay productos disponibles en este momento.</p>
+-        </div>
+-        }
++    <article class="banner-card banner-card--green" id="banner-green-health">
++      <div class="banner-media">
++        <img
++          src="assets/bu7j1hbu7j1hbu7j.png"
++          alt="Limas, arandanos y pepino frescos sobre fondo verde"
++          loading="lazy"
++        />
++      </div>
++      <div class="banner-text banner-text--left">
++        <span class="banner-eyebrow">{{ 'HOME.BANNER_3_EYEBROW' | translate }}</span>
++        <h2 class="banner-title">{{ 'HOME.BANNER_3_TITLE' | translate }}</h2>
++        <p class="banner-subtitle">{{ 'HOME.BANNER_3_SUBTITLE' | translate }}</p>
++        <a routerLink="/category/frutas" class="banner-cta banner-cta--light" id="cta-banner-green">
++          {{ 'HOME.BANNER_3_CTA' | translate }}
++          <svg class="cta-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
++            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
++          </svg>
++        </a>
++      </div>
++    </article>
+ 
++  </section>
++
++  <div class="section-header">
++    <div class="section-header__inner">
++      <span class="section-header__eyebrow">{{ 'HOME.EXPLORE' | translate }}</span>
++      <h1 class="section-header__title">{{ 'HOME.FEATURED' | translate }}</h1>
+     </div>
++    <div class="section-header__line" aria-hidden="true"></div>
++  </div>
++
++  <div class="product-grid">
++    @for (p of products(); track p.id) {
++      <app-product-card [product]="p" (addToCart)="handleProductAddedToCart($event)">
++      </app-product-card>
++    } @empty {
++      <div class="no-products-message">
++        <p>{{ 'HOME.NO_PRODUCTS' | translate }}</p>
++      </div>
++    }
++  </div>
++
+ </section>
+\ No newline at end of file
+diff --git a/src/app/components/product-list/product-list.scss b/src/app/components/product-list/product-list.scss
+index 2edfb62..20d3f86 100644
+--- a/src/app/components/product-list/product-list.scss
++++ b/src/app/components/product-list/product-list.scss
+@@ -1,32 +1,491 @@
++@use 'sass:color';
++@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
++
++
++// Variables
++$font-primary: 'Inter', sans-serif;
++$radius-card: 20px;
++$radius-pill: 50px;
++$transition-base: 0.3s ease;
++$transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
++
++$yellow-bg: #f5e9a0;
++$yellow-eyebrow: #8a5e00;
++$yellow-cta-bg: #e6a800;
++$yellow-cta-text: #1a1a1a;
++$yellow-text: #2d1f00;
++
++$coral-bg: #f2887a;
++$coral-eyebrow: rgba(255, 255, 255, 0.85);
++$coral-cta-bg: #ffffff;
++$coral-cta-text: #b83727;
++$coral-text: #ffffff;
++
++$green-bg: #b6dba6;
++$green-eyebrow: #1b5e20;
++$green-cta-bg: #2e7d32;
++$green-cta-text: #ffffff;
++$green-text: #0f2f10;
++
++// Animaciones
++@keyframes fadeInUp {
++  from {
++    opacity: 0;
++    transform: translateY(28px);
++  }
++
++  to {
++    opacity: 1;
++    transform: translateY(0);
++  }
++}
++
++@keyframes slideInLeft {
++  from {
++    opacity: 0;
++    transform: translateX(-32px);
++  }
++
++  to {
++    opacity: 1;
++    transform: translateX(0);
++  }
++}
++
++@keyframes slideInRight {
++  from {
++    opacity: 0;
++    transform: translateX(32px);
++  }
++
++  to {
++    opacity: 1;
++    transform: translateX(0);
++  }
++}
++
++@keyframes scaleIn {
++  from {
++    transform: scale(1.04);
++  }
++
++  to {
++    transform: scale(1);
++  }
++}
++
++// Contenedor
+ .fresh-market-container {
+-    max-width: 1200px;
+-    margin: 0 auto;
+-    padding: 2rem 1rem;
++  font-family: $font-primary;
++  max-width: 100%;
++  overflow-x: hidden;
++}
++
++// Secci├│n de banners
++.banner-section {
++  display: flex;
++  flex-direction: column;
++  gap: 0;
++  width: 100%;
++}
++
++// Tarjeta de banner
++.banner-card {
++  position: relative;
++  width: 100%;
++  min-height: 380px;
++  display: flex;
++  align-items: stretch;
++  overflow: hidden;
++
++  &:hover .banner-media img {
++    transform: scale(1.035);
++  }
++
++  &:hover .banner-text {
++    transform: translateY(-4px);
++  }
++
++  &--yellow {
++    background-color: $yellow-bg;
++
++    .banner-eyebrow {
++      color: $yellow-eyebrow;
++    }
++
++    .banner-title {
++      color: $yellow-text;
++    }
++
++    .banner-subtitle {
++      color: rgba(45, 31, 0, 0.72);
++    }
++
++    .banner-cta--dark {
++      background-color: $yellow-cta-bg;
++      color: $yellow-cta-text;
++
++      &:hover {
++        background-color: color.adjust($yellow-cta-bg, $lightness: -8%);
++      }
++    }
++  }
++
++  &--coral {
++    background-color: $coral-bg;
++
++    .banner-eyebrow {
++      color: $coral-eyebrow;
++    }
++
++    .banner-title {
++      color: $coral-text;
++    }
++
++    .banner-subtitle {
++      color: rgba(255, 255, 255, 0.85);
++    }
++
++    .banner-cta--light {
++      background-color: $coral-cta-bg;
++      color: $coral-cta-text;
++
++      &:hover {
++        background-color: color.adjust($coral-cta-bg, $lightness: -6%);
++        box-shadow: 0 8px 30px rgba(184, 55, 39, 0.35);
++      }
++    }
++  }
++
++  &--green {
++    background-color: $green-bg;
++
++    .banner-eyebrow {
++      color: $green-eyebrow;
++    }
++
++    .banner-title {
++      color: $green-text;
++    }
+ 
+-    .header-section {
+-        text-align: center;
+-        margin-bottom: 3rem;
++    .banner-subtitle {
++      color: rgba(15, 47, 16, 0.72);
++    }
+ 
+-        h1 {
+-            font-size: 2.5rem;
+-            color: #333;
+-        }
++    .banner-cta--light {
++      background-color: $green-cta-bg;
++      color: $green-cta-text;
+ 
+-        p {
+-            color: #777;
+-        }
++      &:hover {
++        background-color: color.adjust($green-cta-bg, $lightness: 8%);
++        box-shadow: 0 8px 30px rgba(46, 125, 50, 0.4);
++      }
+     }
++  }
++}
++
++// Imagen del banner
++.banner-media {
++  position: absolute;
++  inset: 0;
++  z-index: 1;
++
++  img {
++    width: 100%;
++    height: 100%;
++    object-fit: cover;
++    object-position: center;
++    display: block;
++    transition: transform $transition-slow;
++    animation: scaleIn 0.8s ease both;
++    will-change: transform;
++  }
++}
++
++// Texto del banner
++.banner-text {
++  position: relative;
++  z-index: 2;
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  gap: 1rem;
++  padding: 3.5rem 5%;
++  width: 42%;
++  min-height: 380px;
++  transition: transform $transition-base;
++
++  &--left {
++    align-self: flex-start;
++    animation: slideInLeft 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
++  }
++
++  &--right {
++    margin-left: auto;
++    align-self: flex-start;
++    animation: slideInRight 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.15s both;
++  }
++}
++
++// Tipograf├¡a
++.banner-eyebrow {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.5rem;
++  font-size: 0.75rem;
++  font-weight: 700;
++  letter-spacing: 0.12em;
++  text-transform: uppercase;
++
++  &::before {
++    content: '';
++    display: inline-block;
++    width: 20px;
++    height: 2px;
++    background: currentColor;
++    border-radius: 2px;
++  }
++}
++
++.banner-title {
++  font-size: clamp(1.9rem, 3.5vw, 3rem);
++  font-weight: 800;
++  line-height: 1.1;
++  letter-spacing: -0.03em;
++  margin: 0;
++}
++
++.banner-subtitle {
++  font-size: clamp(0.875rem, 1.3vw, 1.05rem);
++  font-weight: 400;
++  line-height: 1.6;
++  max-width: 36ch;
++  margin: 0;
++}
++
++.banner-cta {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.5rem;
++  padding: 0.85rem 1.75rem;
++  border-radius: $radius-pill;
++  font-size: 0.95rem;
++  font-weight: 700;
++  font-family: $font-primary;
++  text-decoration: none;
++  cursor: pointer;
++  border: none;
++  margin-top: 0.5rem;
++  align-self: flex-start;
++  transition:
++    background-color $transition-base,
++    box-shadow $transition-base,
++    transform $transition-base;
++  will-change: transform;
++
++  &:hover {
++    transform: translateY(-3px);
++    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
++  }
++
++  &:active {
++    transform: translateY(-1px);
++  }
++
++  &:focus-visible {
++    outline: 3px solid currentColor;
++    outline-offset: 4px;
++  }
++}
++
++.cta-arrow {
++  width: 18px;
++  height: 18px;
++  flex-shrink: 0;
++  transition: transform $transition-base;
++
++  .banner-cta:hover & {
++    transform: translateX(4px);
++  }
++}
++
++// Header
++.section-header {
++  display: flex;
++  align-items: center;
++  gap: 1.5rem;
++  max-width: 1280px;
++  margin: 4.5rem auto 2.5rem;
++  padding: 0 2rem;
++  animation: fadeInUp 0.5s ease both;
++
++  &__inner {
++    flex-shrink: 0;
++  }
++
++  &__eyebrow {
++    display: block;
++    font-size: 0.8rem;
++    font-weight: 600;
++    letter-spacing: 0.1em;
++    text-transform: uppercase;
++    color: #27ae60;
++    margin-bottom: 0.3rem;
++  }
++
++  &__title {
++    font-size: clamp(1.5rem, 2.5vw, 2rem);
++    font-weight: 800;
++    color: #1a1a1a;
++    margin: 0;
++    letter-spacing: -0.02em;
++  }
++
++  &__line {
++    flex: 1;
++    height: 2px;
++    background: linear-gradient(90deg, rgba(39, 174, 96, 0.5) 0%, rgba(39, 174, 96, 0) 100%);
++    border-radius: 2px;
++  }
++}
++
++// Cards de productos
++.product-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
++  gap: 1.75rem;
++  justify-items: stretch;
++  align-items: stretch;
++  max-width: 1280px;
++  margin: 0 auto 5rem;
++  padding: 0 2rem;
++  animation: fadeInUp 0.5s ease 0.1s both;
++}
+ 
+-    .product-grid {
+-        display: grid;
+-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+-        gap: 1.5rem;
++// Sin resultados
++.no-products-message {
++  grid-column: 1 / -1;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  padding: 5rem 2rem;
++  text-align: center;
++  background: rgba(255, 255, 255, 0.3);
++  border: 1px dashed rgba(149, 165, 166, 0.5);
++  border-radius: $radius-card;
++
++  &::before {
++    content: "­ƒÑæ";
++    font-size: 3.5rem;
++    margin-bottom: 1rem;
++    opacity: 0.5;
++  }
++
++  p {
++    font-size: 1.25rem;
++    color: #7f8c8d;
++    font-weight: 600;
++    margin-bottom: 1rem;
++  }
++}
++
++// Tablet (Ôëñ1024px)
++@media (max-width: 1024px) {
++  .banner-card {
++    min-height: 320px;
++  }
++
++  .banner-text {
++    width: 46%;
++    padding: 2.5rem 4%;
++  }
++
++  .product-grid {
++    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
++    gap: 1.25rem;
++  }
++}
++
++// M├│vil (Ôëñ768px)
++@media (max-width: 768px) {
++
++  .banner-card {
++    flex-direction: column;
++    min-height: auto;
++    overflow: hidden;
++  }
++
++  .banner-media {
++    position: relative;
++    height: 220px;
++    flex-shrink: 0;
++
++    img {
++      object-position: center 30%;
+     }
++  }
+ 
+-    .no-products-message {
+-        grid-column: 1 / -1;
+-        text-align: center;
+-        color: #999;
+-        padding: 3rem;
++  .banner-text {
++    position: relative;
++    width: 100%;
++    min-height: auto;
++    padding: 2rem 1.5rem 2.5rem;
++    animation: fadeInUp 0.5s ease both;
++
++    &--left,
++    &--right {
++      margin-left: 0;
++      animation-name: fadeInUp;
+     }
++  }
++
++  .banner-title {
++    font-size: 1.75rem;
++  }
++
++  .banner-subtitle {
++    font-size: 0.9rem;
++    max-width: 100%;
++  }
++
++  .banner-cta {
++    padding: 0.75rem 1.5rem;
++    font-size: 0.9rem;
++  }
++
++  .section-header {
++    margin: 3rem auto 2rem;
++    padding: 0 1.25rem;
++
++    &__line {
++      display: none;
++    }
++  }
++
++  .product-grid {
++    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
++    gap: 0.9rem;
++    padding: 0 1.25rem;
++    margin-bottom: 3rem;
++  }
++}
++
++// M├│vil peque├▒o (Ôëñ480px)
++@media (max-width: 480px) {
++  .banner-media {
++    height: 180px;
++  }
++
++  .banner-title {
++    font-size: 1.5rem;
++  }
++
++  .banner-eyebrow {
++    font-size: 0.7rem;
++  }
++
++  .product-grid {
++    grid-template-columns: repeat(2, 1fr);
++  }
+ }
+\ No newline at end of file
+diff --git a/src/app/components/product-list/product-list.ts b/src/app/components/product-list/product-list.ts
+index 7086f98..7b9000b 100644
+--- a/src/app/components/product-list/product-list.ts
++++ b/src/app/components/product-list/product-list.ts
+@@ -4,11 +4,12 @@ import { Product } from '../../models/product.model';
+ import { MOCK_PRODUCTS } from '../../mock-data';
+ import { ProductCard } from '../product-card/product-card';
+ import { CartService } from '../../services/cart.service';
++import { TranslatePipe } from '../../pipes/translate.pipe';
+ 
+ @Component({
+   selector: 'app-product-list',
+   standalone: true,
+-  imports: [CommonModule, ProductCard],
++  imports: [CommonModule, ProductCard, TranslatePipe],
+   templateUrl: './product-list.html',
+   styleUrl: './product-list.scss'
+ })
+diff --git a/src/app/components/toast/toast.scss b/src/app/components/toast/toast.scss
+index 0781501..5e0cbb5 100644
+--- a/src/app/components/toast/toast.scss
++++ b/src/app/components/toast/toast.scss
+@@ -1,59 +1,133 @@
++@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
++
++// Tokens
++$radius: 14px;
++$font: 'Inter', sans-serif;
++
++// Container
+ .toast-container {
+-    position: fixed;
+-    bottom: 20px;
+-    right: 20px;
+-    display: flex;
+-    flex-direction: column;
+-    gap: 10px;
+-    z-index: 9999;
++  position: fixed;
++  bottom: 24px;
++  right: 24px;
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
++  z-index: 9999;
++  pointer-events: none;
+ }
+ 
++// Toast
+ .toast {
+-    display: flex;
+-    justify-content: space-between;
+-    align-items: center;
+-    padding: 12px 20px;
+-    border-radius: 4px;
+-    color: white;
+-    min-width: 250px;
+-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+-    animation: slideIn 0.3s ease-out;
++  pointer-events: auto;
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  padding: 14px 18px;
++  border-radius: $radius;
++  min-width: 280px;
++  max-width: 380px;
++  font-family: $font;
++  font-size: 0.9rem;
++  font-weight: 500;
++  line-height: 1.4;
++  color: #fff;
++  box-shadow:
++    0 10px 30px rgba(0, 0, 0, 0.12),
++    0 4px 10px rgba(0, 0, 0, 0.08);
++  animation: toastSlideIn 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
++  backdrop-filter: blur(8px);
++  -webkit-backdrop-filter: blur(8px);
++  border: 1px solid rgba(255, 255, 255, 0.2);
++
++  // ├ìcono izquierda
++  &::before {
++    content: '';
++    font-size: 1.1rem;
++    flex-shrink: 0;
++    width: 20px;
++    text-align: center;
++  }
++
++  &.success {
++    background: linear-gradient(135deg, #10b981, #059669);
++
++    &::before {
++      content: 'Ô£ô';
++    }
++  }
++
++  &.error {
++    background: linear-gradient(135deg, #ef4444, #dc2626);
++
++    &::before {
++      content: 'Ô£ò';
++    }
++  }
++
++  &.info {
++    background: linear-gradient(135deg, #3b82f6, #2563eb);
++
++    &::before {
++      content: 'Ôä╣';
++    }
++  }
+ }
+ 
++// Mensaje 
+ .toast p {
+-    margin: 0;
+-    font-weight: 500;
++  margin: 0;
++  flex: 1;
++  font-weight: 500;
+ }
+ 
++// Bot├│n cerrar
+ .close-btn {
+-    background: transparent;
+-    border: none;
+-    color: white;
+-    cursor: pointer;
+-    font-size: 1.2rem;
+-    margin-left: 15px;
+-}
++  background: transparent;
++  border: none;
++  color: rgba(255, 255, 255, 0.75);
++  cursor: pointer;
++  font-size: 1.1rem;
++  line-height: 1;
++  padding: 2px 4px;
++  border-radius: 6px;
++  transition: color 0.2s ease, background 0.2s ease;
++  flex-shrink: 0;
++  font-family: $font;
+ 
+-.success {
+-    background-color: #27ae60;
+-}
++  &:hover {
++    color: #fff;
++    background: rgba(255, 255, 255, 0.15);
++  }
+ 
+-.error {
+-    background-color: #e74c3c;
++  &:focus-visible {
++    outline: 2px solid rgba(255, 255, 255, 0.6);
++    outline-offset: 2px;
++  }
+ }
+ 
+-.info {
+-    background-color: #3498db;
++// Animaci├│n
++@keyframes toastSlideIn {
++  from {
++    transform: translateX(calc(100% + 24px));
++    opacity: 0;
++  }
++
++  to {
++    transform: translateX(0);
++    opacity: 1;
++  }
+ }
+ 
+-@keyframes slideIn {
+-    from {
+-        transform: translateX(100%);
+-        opacity: 0;
+-    }
++// Responsive: Mobile (Ôëñ480px)
++@media (max-width: 480px) {
++  .toast-container {
++    bottom: 16px;
++    right: 12px;
++    left: 12px;
++  }
+ 
+-    to {
+-        transform: translateX(0);
+-        opacity: 1;
+-    }
++  .toast {
++    min-width: unset;
++    max-width: 100%;
++  }
+ }
+\ No newline at end of file
+diff --git a/src/app/mock-data.ts b/src/app/mock-data.ts
+index 8ccea2c..1649d87 100644
+--- a/src/app/mock-data.ts
++++ b/src/app/mock-data.ts
+@@ -1,14 +1,57 @@
+ import { Product } from './models/product.model';
+ 
+ export const MOCK_PRODUCTS: Product[] = [
+-    { id: 'f01', name: 'Fresas Organicas - 16oz', price: 2.99, imageUrl: 'assets/img/56r7kw56r7kw56r7.png', category: 'Frutas' },
+-    { id: 'f02', name: 'Frambuesas - 6oz', price: 2.99, imageUrl: 'assets/img/yubggryubggryubg.png', category: 'Frutas' },
+-    { id: 'f03', name: 'Aguacate', price: 1.80, imageUrl: 'assets/img/b5yzx0b5yzx0b5yz.png', category: 'Frutas' },
+-    { id: 'f04', name: 'Bananas Org├ínicas - 2lb', price: 1.79, imageUrl: 'assets/img/px1bs2px1bs2px1b.png', category: 'Frutas' },
+-    { id: 'f05', name: 'Sand├¡a mini', price: 4.10, imageUrl: 'assets/img/b1jek4b1jek4b1je.png', category: 'Frutas' },
+-    { id: 'f06', name: 'Blueberries - 11.2oz', price: 5.29, imageUrl: 'assets/img/yt7zpyyt7zpyyt7z.png', category: 'Frutas' },
+-    { id: 'f07', name: 'Mandarinas - 3lb', price: 3.49, imageUrl: 'assets/img/ndo2wdndo2wdndo2.png', category: 'Frutas' },
+-    { id: 'f08', name: 'Patatas - 5lbs', price: 2.59, imageUrl: 'assets/img/2ldn9a2ldn9a2ldn.png', category: 'Verduras' },
+-    { id: 'f09', name: 'Manzana Roja', price: 1.19, imageUrl: 'assets/img/88kb7n88kb7n88kb.png', category: 'Frutas' },
+-    { id: 'f10', name: 'Limon Fresco', price: 0.85, imageUrl: 'assets/img/ekom22ekom22ekom.png', category: 'Frutas' },
++    { id: 'f01', name: 'CATALOG.ITEMS.STRAWBERRIES', price: 2.99, originalPrice: 4.49, imageUrl: 'assets/img/56r7kw56r7kw56r7.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f02', name: 'CATALOG.ITEMS.RASPBERRIES', price: 2.99, imageUrl: 'assets/img/yubggryubggryubg.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f03', name: 'CATALOG.ITEMS.AVOCADO', price: 1.80, originalPrice: 2.50, imageUrl: 'assets/img/b5yzx0b5yzx0b5yz.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f04', name: 'CATALOG.ITEMS.BANANAS', price: 1.79, imageUrl: 'assets/img/px1bs2px1bs2px1b.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f05', name: 'CATALOG.ITEMS.WATERMELON', price: 4.10, imageUrl: 'assets/img/b1jek4b1jek4b1je.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f06', name: 'CATALOG.ITEMS.BLUEBERRIES', price: 5.29, originalPrice: 7.99, imageUrl: 'assets/img/yt7zpyyt7zpyyt7z.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f07', name: 'CATALOG.ITEMS.MANDARINS', price: 3.49, imageUrl: 'assets/img/ndo2wdndo2wdndo2.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f08', name: 'CATALOG.ITEMS.POTATOES', price: 2.59, originalPrice: 3.49, imageUrl: 'assets/img/2ldn9a2ldn9a2ldn.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'f09', name: 'CATALOG.ITEMS.RED_APPLE', price: 1.19, imageUrl: 'assets/img/88kb7n88kb7n88kb.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f10', name: 'CATALOG.ITEMS.LEMON', price: 0.85, imageUrl: 'assets/img/ekom22ekom22ekom.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'd01', name: 'CATALOG.ITEMS.MILK_WHOLE_GAL', price: 4.50, originalPrice: 5.99, imageUrl: 'assets/img/pqax3npqax3npqax.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd02', name: 'CATALOG.ITEMS.MILK_LACTOSE_FREE_GAL', price: 5.20, imageUrl: 'assets/img/f1ovulf1ovulf1ov.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd03', name: 'CATALOG.ITEMS.MILK_ALMOND_GAL', price: 6.00, imageUrl: 'assets/img/q5qo1cq5qo1cq5qo.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd04', name: 'CATALOG.ITEMS.MILK_WHOLE_946', price: 1.99, imageUrl: 'assets/img/mdo79tmdo79tmdo7.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd05', name: 'CATALOG.ITEMS.MILK_LACTOSE_FREE_946', price: 2.50, imageUrl: 'assets/img/ubzlojubzlojubzl.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd06', name: 'CATALOG.ITEMS.MILK_COCONUT_946', price: 3.10, imageUrl: 'assets/img/w4e1ovw4e1ovw4e1.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd07', name: 'CATALOG.ITEMS.MILK_LOW_FAT_946', price: 1.99, imageUrl: 'assets/img/cbjv0ocbjv0ocbjv.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd08', name: 'CATALOG.ITEMS.MILK_ALMOND_946', price: 3.20, imageUrl: 'assets/img/d0le1dd0le1dd0le.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd09', name: 'CATALOG.ITEMS.YOGURT_STRAWBERRY', price: 1.29, imageUrl: 'assets/img/pr2sgypr2sgypr2s.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd10', name: 'CATALOG.ITEMS.YOGURT_GRAPE', price: 1.29, imageUrl: 'assets/img/o2e1jzo2e1jzo2e1.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd11', name: 'CATALOG.ITEMS.YOGURT_MIXED_BERRY', price: 1.29, imageUrl: 'assets/img/oqovz8oqovz8oqov.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'd12', name: 'CATALOG.ITEMS.YOGURT_VANILLA_GREEK', price: 1.49, imageUrl: 'assets/img/h1zztqh1zztqh1zz.png', category: 'CATALOG.CATEGORIES.DAIRY' },
++    { id: 'v01', name: 'CATALOG.ITEMS.TOMATOES', price: 2.49, imageUrl: 'assets/img/4yz0rd4yz0rd4yz0.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v02', name: 'CATALOG.ITEMS.CARROTS', price: 1.29, imageUrl: 'assets/img/42zhz942zhz942zh.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v03', name: 'CATALOG.ITEMS.BROCCOLI', price: 1.50, imageUrl: 'assets/img/6jc7tw6jc7tw6jc7.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v04', name: 'CATALOG.ITEMS.CUCUMBER', price: 0.69, imageUrl: 'assets/img/3g6lfw3g6lfw3g6l.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v05', name: 'CATALOG.ITEMS.GARLIC', price: 0.50, imageUrl: 'assets/img/6ba70o6ba70o6ba7.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v06', name: 'CATALOG.ITEMS.ONION', price: 1.00, imageUrl: 'assets/img/2r6ams2r6ams2r6a.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v07', name: 'CATALOG.ITEMS.LETTUCE', price: 1.79, imageUrl: 'assets/img/t9g9cbt9g9cbt9g9.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v08', name: 'CATALOG.ITEMS.CELERY', price: 1.59, imageUrl: 'assets/img/hsvf6whsvf6whsvf.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v09', name: 'CATALOG.ITEMS.PARSLEY', price: 0.99, imageUrl: 'assets/img/k61eg4k61eg4k61e.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v10', name: 'CATALOG.ITEMS.RADISHES', price: 1.49, imageUrl: 'assets/img/bhda6ybhda6ybhda.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v11', name: 'CATALOG.ITEMS.RED_BELL_PEPPER', price: 1.39, imageUrl: 'assets/img/npt3h5npt3h5npt3.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'v12', name: 'CATALOG.ITEMS.CAULIFLOWER', price: 2.99, imageUrl: 'assets/img/l0yzi2l0yzi2l0yz.png', category: 'CATALOG.CATEGORIES.VEGETABLES' },
++    { id: 'f11', name: 'CATALOG.ITEMS.PINEAPPLE', price: 2.99, imageUrl: 'assets/img/ewxc9hewxc9hewxc.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f12', name: 'CATALOG.ITEMS.ORANGE', price: 0.99, imageUrl: 'assets/img/jcxejgjcxejgjcxe.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f13', name: 'CATALOG.ITEMS.GRAPE', price: 3.49, imageUrl: 'assets/img/c2osc9c2osc9c2os.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f14', name: 'CATALOG.ITEMS.PEAR', price: 1.49, imageUrl: 'assets/img/6vvoa06vvoa06vvo.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f15', name: 'CATALOG.ITEMS.SINGLE_BANANA', price: 0.25, imageUrl: 'assets/img/fmy1k3fmy1k3fmy1.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f16', name: 'CATALOG.ITEMS.MELON', price: 2.99, imageUrl: 'assets/img/mnomqomnomqomnom.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f17', name: 'CATALOG.ITEMS.MANGO', price: 1.49, imageUrl: 'assets/img/u4jkilu4jkilu4jk.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f18', name: 'CATALOG.ITEMS.PEACH', price: 1.29, imageUrl: 'assets/img/23qrxw23qrxw23qr.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'f19', name: 'CATALOG.ITEMS.STARFRUIT', price: 2.49, imageUrl: 'assets/img/epwkqkepwkqkepwk.png', category: 'CATALOG.CATEGORIES.FRUITS' },
++    { id: 'm01', name: 'CATALOG.ITEMS.BEEF_STEAK_THIN', price: 8.99, imageUrl: 'assets/img/c0kbh8c0kbh8c0kb.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm02', name: 'CATALOG.ITEMS.BEEF_STEAK_GRILL', price: 11.99, imageUrl: 'assets/img/a25xjna25xjna25x.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm03', name: 'CATALOG.ITEMS.CHICKEN_THIGHS', price: 4.49, imageUrl: 'assets/img/8n6hbx8n6hbx8n6h.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm04', name: 'CATALOG.ITEMS.CHICKEN_NUGGETS', price: 6.49, imageUrl: 'assets/img/nkxcnfnkxcnfnkxc.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm05', name: 'CATALOG.ITEMS.GROUND_BEEF_LEAN', price: 6.49, imageUrl: 'assets/img/gvjmbsgvjmbsgvjm.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm06', name: 'CATALOG.ITEMS.PORK_RIBS', price: 3.99, imageUrl: 'assets/img/lvxb78lvxb78lvxb.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm07', name: 'CATALOG.ITEMS.PORK_LOIN', price: 4.99, imageUrl: 'assets/img/jmv379jmv379jmv3.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm08', name: 'CATALOG.ITEMS.LAMB_RACK', price: 16.99, imageUrl: 'assets/img/iwie0diwie0diwie.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm09', name: 'CATALOG.ITEMS.WHOLE_CHICKEN', price: 1.99, imageUrl: 'assets/img/8omg2e8omg2e8omg.png', category: 'CATALOG.CATEGORIES.MEATS' },
++    { id: 'm10', name: 'CATALOG.ITEMS.TOMAHAWK_STEAK', price: 19.99, imageUrl: 'assets/img/30tobc30tobc30to.png', category: 'CATALOG.CATEGORIES.MEATS' }
+ ];
+\ No newline at end of file
+diff --git a/src/app/models/product.model.ts b/src/app/models/product.model.ts
+index c57fc7f..da671a1 100644
+--- a/src/app/models/product.model.ts
++++ b/src/app/models/product.model.ts
+@@ -1,7 +1,8 @@
+-export interface Product {
+-    id: string;
+-    name: string;
+-    price: number;
+-    imageUrl: string;
+-    category: string;
+-}
+\ No newline at end of file
++export interface Product {
++    id: string;
++    name: string;
++    price: number;
++    originalPrice?: number;
++    imageUrl: string;
++    category: string;
++}
+\ No newline at end of file
+diff --git a/src/app/pages/cart/cart.html b/src/app/pages/cart/cart.html
+index 420559c..048056d 100644
+--- a/src/app/pages/cart/cart.html
++++ b/src/app/pages/cart/cart.html
+@@ -2,24 +2,24 @@
+ 
+     <div class="cart-main">
+         <div class="cart-header">
+-            <h2>Tu Carrito</h2>
+-            <span>{{ cartService.totalItems() }} art├¡culos</span>
++            <h2>{{ 'CART.TITLE' | translate }}</h2>
++            <span>{{ cartService.totalItems() }} {{ 'CART.ITEMS' | translate }}</span>
+         </div>
+ 
+         @if (cartService.cartItems().length === 0) {
+         <div class="empty-state">
+-            <p>Tu carrito est├í vac├¡o.</p>
+-            <a routerLink="/" class="link-continue">Explorar productos</a>
++            <p>{{ 'CART.EMPTY' | translate }}</p>
++            <a routerLink="/" class="link-continue">{{ 'CART.EXPLORE' | translate }}</a>
+         </div>
+         } @else {
+         <div class="items-list">
+             @for (item of cartService.cartItems(); track item.product.id) {
+             <div class="cart-item">
+-                <img [src]="item.product.imageUrl" [alt]="item.product.name" class="item-img">
++                <img [src]="item.product.imageUrl" [alt]="item.product.name | translate" class="item-img">
+ 
+                 <div class="item-info">
+-                    <h3 class="item-title">{{ item.product.name }}</h3>
+-                    <span class="item-category">{{ item.product.category }}</span>
++                    <h3 class="item-title">{{ item.product.name | translate }}</h3>
++                    <span class="item-category">{{ item.product.category | translate }}</span>
+ 
+                     <div class="quantity-controls">
+                         <button (click)="changeQuantity(item.product.id, item.quantity, -1)">-</button>
+@@ -30,17 +30,17 @@
+ 
+                 <div class="item-price-actions">
+                     <p class="price">{{ item.product.price * item.quantity | currency:'USD' }}</p>
+-                    <button (click)="cartService.removeFromCart(item.product.id)" class="btn-remove">Eliminar</button>
++                    <button (click)="cartService.removeFromCart(item.product.id)" class="btn-remove">{{ 'CART.REMOVE' | translate }}</button>
+                 </div>
+             </div>
+             }
+         </div>
+ 
+         <div class="cart-footer">
+-            <a routerLink="/" class="link-continue">ÔåÉ Seguir comprando</a>
++            <a routerLink="/" class="link-continue">{{ 'CART.CONTINUE' | translate }}</a>
+             <div class="delivery-info">
+-                <p>Env├¡o est├índar gratuito en pedidos mayores a $50 USD.</p>
+-                <p>Devoluciones garantizadas durante 30 d├¡as.</p>
++                <p>{{ 'CART.SHIPPING_INFO' | translate }}</p>
++                <p>{{ 'CART.RETURNS_INFO' | translate }}</p>
+             </div>
+         </div>
+         }
+@@ -48,36 +48,36 @@
+ 
+     <aside class="cart-sidebar">
+         <div class="summary-card">
+-            <h3>Resumen de compra</h3>
++            <h3>{{ 'CART.SUMMARY' | translate }}</h3>
+ 
+             <div class="promo-box">
+-                <input type="text" placeholder="C├│digo promocional" #promoInput>
+-                <button (click)="applyPromoCode(promoInput.value)">Aplicar</button>
++                <input type="text" [placeholder]="'CART.PROMO_PLACEHOLDER' | translate" #promoInput>
++                <button (click)="applyPromoCode(promoInput.value)">{{ 'CART.APPLY' | translate }}</button>
+             </div>
+ 
+             <div class="summary-row">
+-                <span>Subtotal</span>
++                <span>{{ 'CART.SUBTOTAL' | translate }}</span>
+                 <span>{{ cartService.totalPrice() | currency:'USD' }}</span>
+             </div>
+ 
+             @if (discount() > 0) {
+             <div class="summary-row discount-row">
+-                <span>Descuento</span>
++                <span>{{ 'CART.DISCOUNT' | translate }}</span>
+                 <span>-{{ discount() | currency:'USD' }}</span>
+             </div>
+             }
+ 
+             <div class="summary-row total-row">
+-                <span>Total a pagar</span>
++                <span>{{ 'CART.TOTAL' | translate }}</span>
+                 <span>{{ cartService.totalPrice() - discount() | currency:'USD' }}</span>
+             </div>
+ 
+             <button class="btn-checkout" routerLink="/checkout" [disabled]="cartService.cartItems().length === 0">
+-                Proceder al pago seguro
++                {{ 'CART.CHECKOUT_BTN' | translate }}
+             </button>
+ 
+             <div class="payment-methods">
+-                <p>Aceptamos:</p>
++                <p>{{ 'CART.PAYMENT_METHODS' | translate }}</p>
+                 <div class="icons">
+                     <span>­ƒÆ│ Visa</span>
+                     <span>­ƒÆ│ Mastercard</span>
+@@ -86,15 +86,15 @@
+             </div>
+ 
+             <div class="security-badge">
+-                <p>Pago procesado con cifrado SSL de 256 bits.</p>
++                <p>{{ 'CART.SECURITY' | translate }}</p>
+             </div>
+         </div>
+ 
+         <div class="help-card">
+-            <h4>┬┐Necesitas asistencia?</h4>
+-            <p>Llama al servicio al cliente o escr├¡benos.</p>
+-            <p>Tel├®fono: 1 800 FRESH MK</p>
+-            <p>Correo: soporte&#64;freshmarket.com</p>
++            <h4>{{ 'CART.HELP_TITLE' | translate }}</h4>
++            <p>{{ 'CART.HELP_SUB' | translate }}</p>
++            <p>{{ 'CART.HELP_PHONE' | translate }}</p>
++            <p>{{ 'CART.HELP_EMAIL' | translate }}</p>
+         </div>
+     </aside>
+ 
+diff --git a/src/app/pages/cart/cart.ts b/src/app/pages/cart/cart.ts
+index b0ba9d2..5fe8a06 100644
+--- a/src/app/pages/cart/cart.ts
++++ b/src/app/pages/cart/cart.ts
+@@ -3,17 +3,20 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
+ import { RouterLink } from '@angular/router';
+ import { CartService } from '../../services/cart.service';
+ import { ToastService } from '../../services/toast.service';
++import { TranslatePipe } from '../../pipes/translate.pipe';
++import { TranslationService } from '../../services/translation.service';
+ 
+ @Component({
+   selector: 'app-cart',
+   standalone: true,
+-  imports: [CommonModule, CurrencyPipe, RouterLink],
++  imports: [CommonModule, CurrencyPipe, RouterLink, TranslatePipe],
+   templateUrl: './cart.html',
+   styleUrl: './cart.scss'
+ })
+ export class CartComponent {
+   cartService = inject(CartService);
+   toastService = inject(ToastService);
++  translationService = inject(TranslationService);
+ 
+   discount = signal<number>(0);
+ 
+@@ -27,9 +30,9 @@ export class CartComponent {
+   applyPromoCode(code: string): void {
+     if (code.trim().toUpperCase() === 'FRESH2026') {
+       this.discount.set(5.00);
+-      this.toastService.showSuccess('C├│digo de descuento aplicado.');
++      this.toastService.showSuccess(this.translationService.translate('CART.SUCCESS_PROMO'));
+     } else {
+-      this.toastService.showError('El c├│digo introducido no es v├ílido.');
++      this.toastService.showError(this.translationService.translate('CART.ERROR_PROMO'));
+     }
+   }
+ }
+\ No newline at end of file
+diff --git a/src/app/pages/category/category.html b/src/app/pages/category/category.html
+index 26acfa5..35fc152 100644
+--- a/src/app/pages/category/category.html
++++ b/src/app/pages/category/category.html
+@@ -1,16 +1,45 @@
+-<section class="category-container">
+-    <div class="header-section">
+-        <h1>Categor├¡a: {{ categoryName() }}</h1>
+-    </div>
++<section class="cat-page" aria-labelledby="cat-heading">
++
++  <!-- ÔöÇÔöÇ Page Header ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ -->
++  <header class="cat-header">
++    <div class="cat-header__inner">
++
++      <!-- Breadcrumb -->
++      <nav class="cat-breadcrumb" aria-label="Migas de pan">
++        <a routerLink="/" class="cat-breadcrumb__link">Inicio</a>
++        <span class="cat-breadcrumb__sep" aria-hidden="true">ÔÇ║</span>
++        <span class="cat-breadcrumb__current" aria-current="page">
++          {{ categoryName() | translate }}
++        </span>
++      </nav>
++
++      <!-- T├¡tulo -->
++      <div class="cat-header__title-wrap">
++        <span class="cat-header__eyebrow">{{ 'CATEGORY.TITLE' | translate }}</span>
++        <h1 id="cat-heading" class="cat-header__title">
++          {{ categoryName() | translate }}
++        </h1>
++        <p class="cat-header__count">
++          {{ filteredProducts().length }}&nbsp;{{ filteredProducts().length === 1 ? 'producto' : 'productos' }}
++        </p>
++      </div>
+ 
+-    <div class="product-grid">
+-        @for (product of filteredProducts(); track product.id) {
+-        <app-product-card [product]="product" (addToCart)="handleAddToCart($event)">
+-        </app-product-card>
+-        } @empty {
+-        <div class="no-products-message">
+-            <p>No hay productos disponibles en esta secci├│n.</p>
+-        </div>
+-        }
+     </div>
++  </header>
++
++  <!-- ÔöÇÔöÇ Product Grid ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ -->
++  <div class="cat-grid">
++    @for (product of filteredProducts(); track product.id) {
++      <app-product-card
++        [product]="product"
++        (addToCart)="handleAddToCart($event)"
++      ></app-product-card>
++    } @empty {
++      <div class="cat-empty" role="status">
++        <span class="cat-empty__icon" aria-hidden="true">­ƒøÆ</span>
++        <p class="cat-empty__msg">{{ 'CATEGORY.NO_PRODUCTS' | translate }}</p>
++      </div>
++    }
++  </div>
++
+ </section>
+\ No newline at end of file
+diff --git a/src/app/pages/category/category.scss b/src/app/pages/category/category.scss
+index 1af09c8..b3ab8fa 100644
+--- a/src/app/pages/category/category.scss
++++ b/src/app/pages/category/category.scss
+@@ -1,25 +1,197 @@
+-.category-container {
+-    max-width: 1200px;
+-    margin: 0 auto;
+-    padding: 2rem 1rem;
++@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
++
++// ÔöÇÔöÇÔöÇ Tokens (mirror de product-list) ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++$green:        #27ae60;
++$green-dark:   #1e8449;
++$green-light:  #e8f8f0;
++$text-dark:    #1a1a2e;
++$text-mid:     #4a5568;
++$text-muted:   #9ca3af;
++$font:         'Inter', sans-serif;
++$transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
++
++// ÔöÇÔöÇÔöÇ Keyframes ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++@keyframes fadeUp {
++  from { opacity: 0; transform: translateY(16px); }
++  to   { opacity: 1; transform: translateY(0); }
+ }
+ 
+-.header-section {
+-    text-align: center;
+-    margin-bottom: 3rem;
+-    text-transform: capitalize;
++// ÔöÇÔöÇÔöÇ Page wrapper ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++.cat-page {
++  font-family: $font;
++  min-height: calc(100vh - 70px);
++  background: linear-gradient(180deg, #f8fffe 0%, #f0faf4 40%, #f8fafc 100%);
++  animation: fadeUp 0.4s ease both;
++}
++
++// ÔöÇÔöÇÔöÇ Header ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++.cat-header {
++  padding: 2.5rem 2rem 2rem;
++  max-width: 1280px;
++  margin: 0 auto;
++}
++
++.cat-header__inner {
++  display: flex;
++  flex-direction: column;
++  gap: 1rem;
++}
++
++// Breadcrumb
++.cat-breadcrumb {
++  display: flex;
++  align-items: center;
++  gap: 0.4rem;
++  font-size: 0.82rem;
++  font-weight: 500;
++}
++
++.cat-breadcrumb__link {
++  color: $text-muted;
++  text-decoration: none;
++  transition: color $transition;
++
++  &:hover { color: $green; }
++
++  &:focus-visible {
++    outline: 2px solid $green;
++    border-radius: 4px;
++    outline-offset: 2px;
++  }
++}
++
++.cat-breadcrumb__sep {
++  color: $text-muted;
++  font-size: 1rem;
++  line-height: 1;
++  margin-top: -1px;
++}
++
++.cat-breadcrumb__current {
++  color: $text-mid;
++  font-weight: 600;
++  text-transform: capitalize;
++}
++
++// ├ürea de t├¡tulo
++.cat-header__title-wrap {
++  display: flex;
++  flex-direction: column;
++  gap: 0.35rem;
++}
++
++.cat-header__eyebrow {
++  font-size: 0.78rem;
++  font-weight: 700;
++  color: $green;
++  text-transform: uppercase;
++  letter-spacing: 0.1em;
++}
++
++.cat-header__title {
++  font-size: clamp(1.75rem, 4vw, 2.5rem);
++  font-weight: 800;
++  color: $text-dark;
++  letter-spacing: -0.03em;
++  margin: 0;
++  line-height: 1.1;
++  text-transform: capitalize;
++
++  // L├¡nea decorativa debajo del t├¡tulo, coherente con home
++  &::after {
++    content: '';
++    display: block;
++    width: 48px;
++    height: 4px;
++    background: linear-gradient(90deg, $green, $green-dark);
++    border-radius: 4px;
++    margin-top: 0.75rem;
++  }
++}
++
++.cat-header__count {
++  font-size: 0.88rem;
++  color: $text-muted;
++  font-weight: 500;
++  margin: 0.25rem 0 0;
++}
++
++// ÔöÇÔöÇÔöÇ Product Grid ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++// ÔÜá´©Å MISMO FIX que product-list: stretch en ambos ejes para que todas
++//    las cards de una fila tengan la misma altura.
++.cat-grid {
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
++  gap: 1.75rem;
++  justify-items: stretch;  // cards ocupan 100% del ancho de su celda
++  align-items: stretch;    // cards de la misma fila tienen igual altura
++  max-width: 1280px;
++  margin: 0 auto 5rem;
++  padding: 0 2rem;
++  animation: fadeUp 0.45s ease 0.1s both;
++}
++
++// ÔöÇÔöÇÔöÇ Empty state ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++.cat-empty {
++  grid-column: 1 / -1;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 1rem;
++  padding: 6rem 2rem;
++  text-align: center;
++  background: rgba(255, 255, 255, 0.6);
++  border: 1.5px dashed rgba(39, 174, 96, 0.2);
++  border-radius: 20px;
+ }
+ 
+-.product-grid {
+-    display: grid;
+-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+-    gap: 1.5rem;
+-    justify-items: center;
++.cat-empty__icon {
++  font-size: 3rem;
++  opacity: 0.5;
++  line-height: 1;
+ }
+ 
+-.no-products-message {
+-    grid-column: 1 / -1;
+-    text-align: center;
+-    color: #999;
+-    padding: 3rem;
++.cat-empty__msg {
++  font-size: 1.1rem;
++  color: $text-muted;
++  font-weight: 600;
++  margin: 0;
++}
++
++// ÔöÇÔöÇÔöÇ Responsive ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
++@media (max-width: 1024px) {
++  .cat-grid {
++    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
++    gap: 1.25rem;
++  }
++}
++
++@media (max-width: 768px) {
++  .cat-header {
++    padding: 1.75rem 1.25rem 1.25rem;
++  }
++
++  .cat-grid {
++    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
++    gap: 0.9rem;
++    padding: 0 1.25rem;
++    margin-bottom: 3rem;
++  }
++
++  .cat-header__title {
++    font-size: 1.6rem;
++  }
++}
++
++@media (max-width: 480px) {
++  .cat-header {
++    padding: 1.25rem 1rem 1rem;
++  }
++
++  .cat-grid {
++    grid-template-columns: repeat(2, 1fr);
++    gap: 0.75rem;
++    padding: 0 1rem;
++  }
+ }
+\ No newline at end of file
+diff --git a/src/app/pages/category/category.ts b/src/app/pages/category/category.ts
+index c75d7d9..eab5280 100644
+--- a/src/app/pages/category/category.ts
++++ b/src/app/pages/category/category.ts
+@@ -1,14 +1,15 @@
+ import { Component, inject, signal } from '@angular/core';
+-import { ActivatedRoute } from '@angular/router';
++import { ActivatedRoute, RouterLink } from '@angular/router';
+ import { ProductService } from '../../services/product.service';
+ import { CartService } from '../../services/cart.service';
+ import { Product } from '../../models/product.model';
+ import { ProductCard } from '../../components/product-card/product-card';
++import { TranslatePipe } from '../../pipes/translate.pipe';
+ 
+ @Component({
+   selector: 'app-category',
+   standalone: true,
+-  imports: [ProductCard],
++  imports: [ProductCard, TranslatePipe, RouterLink],
+   templateUrl: './category.html',
+   styleUrl: './category.scss'
+ })
+@@ -20,10 +21,19 @@ export class Category {
+   categoryName = signal<string>('');
+   filteredProducts = signal<Product[]>([]);
+ 
++  private titleMap: Record<string, string> = {
++    'frutas': 'NAVBAR.FRUITS',
++    'vegetales': 'NAVBAR.VEGETABLES',
++    'carnes': 'NAVBAR.MEATS',
++    'lacteos': 'NAVBAR.DAIRY',
++    'abarrotes': 'NAVBAR.GROCERIES'
++  };
++
+   constructor() {
+     this.route.params.subscribe(params => {
+       const categoryId = params['id'];
+-      this.categoryName.set(categoryId);
++      
++      this.categoryName.set(this.titleMap[categoryId.toLowerCase()] || categoryId);
+ 
+       const products = this.productService.getProductsByCategory(categoryId);
+       this.filteredProducts.set(products);
+diff --git a/src/app/pages/checkout/checkout.html b/src/app/pages/checkout/checkout.html
+index 44169da..258b058 100644
+--- a/src/app/pages/checkout/checkout.html
++++ b/src/app/pages/checkout/checkout.html
+@@ -1,55 +1,55 @@
+ <section class="checkout-wrapper">
+     <div class="checkout-container">
+         <div class="checkout-header">
+-            <h2>Pago Seguro</h2>
+-            <p class="total-amount">Monto a cobrar: {{ cartService.totalPrice() | currency:'USD' }}</p>
++            <h2>{{ 'CHECKOUT.TITLE' | translate }}</h2>
++            <p class="total-amount">{{ 'CHECKOUT.AMOUNT' | translate }} {{ cartService.totalPrice() | currency:'USD' }}</p>
+         </div>
+ 
+         <form [formGroup]="checkoutForm" (ngSubmit)="processPayment()" class="payment-form">
+ 
+             <div class="form-group">
+-                <label for="cardName">Nombre en la tarjeta</label>
+-                <input type="text" id="cardName" formControlName="cardName" placeholder="Juan Perez"
++                <label for="cardName">{{ 'CHECKOUT.NAME_LABEL' | translate }}</label>
++                <input type="text" id="cardName" formControlName="cardName" [placeholder]="'CHECKOUT.NOMBRE_PLACEHOLDER' | translate"
+                     autocomplete="cc-name">
+                 @if (checkoutForm.get('cardName')?.invalid && checkoutForm.get('cardName')?.touched) {
+-                <span class="error-text">Ingresa un nombre v├ílido sin n├║meros.</span>
++                <span class="error-text">{{ 'CHECKOUT.NAME_ERROR' | translate }}</span>
+                 }
+             </div>
+ 
+             <div class="form-group">
+-                <label for="cardNumber">N├║mero de tarjeta (16 d├¡gitos)</label>
++                <label for="cardNumber">{{ 'CHECKOUT.CARD_LABEL' | translate }}</label>
+                 <input type="text" id="cardNumber" formControlName="cardNumber" placeholder="0000111122223333"
+                     autocomplete="cc-number" maxlength="16">
+                 @if (checkoutForm.get('cardNumber')?.invalid && checkoutForm.get('cardNumber')?.touched) {
+-                <span class="error-text">El n├║mero debe contener exactamente 16 d├¡gitos.</span>
++                <span class="error-text">{{ 'CHECKOUT.CARD_ERROR' | translate }}</span>
+                 }
+             </div>
+ 
+             <div class="form-row">
+                 <div class="form-group half-width">
+-                    <label for="expiry">Vencimiento (MM/AA)</label>
++                    <label for="expiry">{{ 'CHECKOUT.EXPIRY_LABEL' | translate }}</label>
+                     <input type="text" id="expiry" formControlName="expiry" placeholder="12/28" autocomplete="cc-exp"
+                         maxlength="5">
+                     @if (checkoutForm.get('expiry')?.invalid && checkoutForm.get('expiry')?.touched) {
+-                    <span class="error-text">Usa el formato MM/AA.</span>
++                    <span class="error-text">{{ 'CHECKOUT.EXPIRY_ERROR' | translate }}</span>
+                     }
+                 </div>
+ 
+                 <div class="form-group half-width">
+-                    <label for="cvc">C├│digo CVC</label>
++                    <label for="cvc">{{ 'CHECKOUT.CVC_LABEL' | translate }}</label>
+                     <input type="password" id="cvc" formControlName="cvc" placeholder="***" autocomplete="cc-csc"
+                         maxlength="4">
+                     @if (checkoutForm.get('cvc')?.invalid && checkoutForm.get('cvc')?.touched) {
+-                    <span class="error-text">Ingresa 3 o 4 d├¡gitos.</span>
++                    <span class="error-text">{{ 'CHECKOUT.CVC_ERROR' | translate }}</span>
+                     }
+                 </div>
+             </div>
+ 
+             <button type="submit" class="btn-submit" [disabled]="isProcessing() || checkoutForm.invalid">
+                 @if (isProcessing()) {
+-                Procesando seguridad...
++                {{ 'CHECKOUT.PROCESSING' | translate }}
+                 } @else {
+-                Confirmar pago de {{ cartService.totalPrice() | currency:'USD' }}
++                {{ 'CHECKOUT.CONFIRM' | translate }} {{ cartService.totalPrice() | currency:'USD' }}
+                 }
+             </button>
+         </form>
+diff --git a/src/app/pages/checkout/checkout.ts b/src/app/pages/checkout/checkout.ts
+index 40c8525..591bd0c 100644
+--- a/src/app/pages/checkout/checkout.ts
++++ b/src/app/pages/checkout/checkout.ts
+@@ -4,17 +4,20 @@ import { Router } from '@angular/router';
+ import { CartService } from '../../services/cart.service';
+ import { ToastService } from '../../services/toast.service';
+ import { CurrencyPipe, CommonModule } from '@angular/common';
++import { TranslatePipe } from '../../pipes/translate.pipe';
++import { TranslationService } from '../../services/translation.service';
+ 
+ @Component({
+   selector: 'app-checkout',
+   standalone: true,
+-  imports: [ReactiveFormsModule, CurrencyPipe, CommonModule],
++  imports: [ReactiveFormsModule, CurrencyPipe, CommonModule, TranslatePipe],
+   templateUrl: './checkout.html',
+   styleUrl: './checkout.scss'
+ })
+ export class Checkout {
+   cartService = inject(CartService);
+   toastService = inject(ToastService);
++  translationService = inject(TranslationService);
+   router = inject(Router);
+   private formBuilder = inject(FormBuilder);
+ 
+diff --git a/src/app/pages/search/search.html b/src/app/pages/search/search.html
+index 07eb8ea..f32ef76 100644
+--- a/src/app/pages/search/search.html
++++ b/src/app/pages/search/search.html
+@@ -1,7 +1,7 @@
+ <section class="search-container">
+     <div class="header-section">
+-        <h1>Resultados para: "{{ searchTerm() }}"</h1>
+-        <p>Encontramos {{ searchResults().length }} productos.</p>
++        <h1>{{ 'SEARCH.RESULTS_FOR' | translate }} "{{ searchTerm() }}"</h1>
++        <p>{{ 'SEARCH.FOUND' | translate }} {{ searchResults().length }} {{ 'SEARCH.FOUND_TAIL' | translate }}</p>
+     </div>
+ 
+     <div class="product-grid">
+@@ -10,7 +10,7 @@
+         </app-product-card>
+         } @empty {
+         <div class="no-products-message">
+-            <p>No encontramos productos con ese nombre.</p>
++            <p>{{ 'SEARCH.NO_RESULTS' | translate }}</p>
+         </div>
+         }
+     </div>
+diff --git a/src/app/pages/search/search.scss b/src/app/pages/search/search.scss
+index e69de29..e2bc32f 100644
+--- a/src/app/pages/search/search.scss
++++ b/src/app/pages/search/search.scss
+@@ -0,0 +1,117 @@
++@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
++
++.search-container {
++    max-width: 1280px;
++    margin: 4rem auto;
++    padding: 2rem;
++    font-family: 'Inter', sans-serif;
++    animation: fadeIn 0.5s ease-out;
++
++    .header-section {
++        text-align: center;
++        margin-bottom: 3.5rem;
++        padding: 2.5rem;
++        background: rgba(255, 255, 255, 0.4);
++        border: 1px solid rgba(255, 255, 255, 0.5);
++        border-radius: 24px;
++        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
++        backdrop-filter: blur(16px);
++        -webkit-backdrop-filter: blur(16px);
++
++        h1 {
++            font-size: 2.5rem;
++            font-weight: 800;
++            color: #2c3e50;
++            margin-bottom: 0.8rem;
++            letter-spacing: -0.5px;
++            
++            &::after {
++                content: '';
++                display: block;
++                width: 60px;
++                height: 4px;
++                background: linear-gradient(90deg, #27ae60, #2ecc71);
++                margin: 1rem auto 0;
++                border-radius: 4px;
++            }
++        }
++
++        p {
++            font-size: 1.1rem;
++            font-weight: 600;
++            color: #7f8c8d;
++            margin: 0;
++        }
++    }
++
++    .product-grid {
++        display: grid;
++        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
++        gap: 2.5rem;
++        justify-items: center;
++        align-items: start;
++    }
++
++    .no-products-message {
++        grid-column: 1 / -1;
++        display: flex;
++        flex-direction: column;
++        align-items: center;
++        justify-content: center;
++        padding: 5rem 2rem;
++        text-align: center;
++        background: rgba(255, 255, 255, 0.3);
++        border: 1px dashed rgba(149, 165, 166, 0.5);
++        border-radius: 20px;
++
++        p {
++            font-size: 1.25rem;
++            color: #7f8c8d;
++            font-weight: 600;
++            margin-bottom: 1rem;
++        }
++
++        &::before {
++            content: "­ƒöì";
++            font-size: 3.5rem;
++            margin-bottom: 1rem;
++            opacity: 0.5;
++        }
++    }
++}
++
++@keyframes fadeIn {
++    from {
++        opacity: 0;
++        transform: translateY(20px);
++    }
++    to {
++        opacity: 1;
++        transform: translateY(0);
++    }
++}
++
++@media (max-width: 768px) {
++    .search-container {
++        margin: 2rem auto;
++        padding: 1rem;
++
++        .header-section {
++            padding: 1.5rem;
++            margin-bottom: 2rem;
++
++            h1 {
++                font-size: 1.8rem;
++            }
++
++            p {
++                font-size: 1rem;
++            }
++        }
++
++        .product-grid {
++            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
++            gap: 1.5rem;
++        }
++    }
++}
+diff --git a/src/app/pages/search/search.ts b/src/app/pages/search/search.ts
+index 3e74978..99f2440 100644
+--- a/src/app/pages/search/search.ts
++++ b/src/app/pages/search/search.ts
+@@ -4,11 +4,12 @@ import { ProductService } from '../../services/product.service';
+ import { CartService } from '../../services/cart.service';
+ import { Product } from '../../models/product.model';
+ import { ProductCard } from '../../components/product-card/product-card';
++import { TranslatePipe } from '../../pipes/translate.pipe';
+ 
+ @Component({
+   selector: 'app-search',
+   standalone: true,
+-  imports: [ProductCard],
++  imports: [ProductCard, TranslatePipe],
+   templateUrl: './search.html',
+   styleUrl: './search.scss'
+ })
+diff --git a/src/app/services/cart.service.ts b/src/app/services/cart.service.ts
+index 45c28be..bbbe6f2 100644
+--- a/src/app/services/cart.service.ts
++++ b/src/app/services/cart.service.ts
+@@ -2,6 +2,7 @@ import { Injectable, signal, computed, effect, inject } from '@angular/core';
+ import { Product } from '../models/product.model';
+ import { CartItem } from '../models/cart-item.model';
+ import { ToastService } from './toast.service';
++import { TranslationService } from './translation.service';
+ 
+ @Injectable({
+   providedIn: 'root'
+@@ -9,6 +10,7 @@ import { ToastService } from './toast.service';
+ export class CartService {
+   cartItems = signal<CartItem[]>([]);
+   toastService = inject(ToastService);
++  private translationService = inject(TranslationService);
+ 
+   totalPrice = computed(() => {
+     return this.cartItems().reduce((total, item) => total + (item.product.price * item.quantity), 0);
+@@ -46,7 +48,8 @@ export class CartService {
+       return [...items, { product, quantity: 1 }];
+     });
+ 
+-    this.toastService.showSuccess(`Agregaste ${product.name} al carrito`);
++    const productName = this.translationService.translate(product.name);
++    this.toastService.showSuccess(`${productName} agregado al carrito Ô£ô`);
+   }
+ 
+   updateQuantity(productId: string, newQuantity: number): void {
+diff --git a/src/app/services/product.service.ts b/src/app/services/product.service.ts
+index 3d083d5..a2e8a16 100644
+--- a/src/app/services/product.service.ts
++++ b/src/app/services/product.service.ts
+@@ -1,24 +1,37 @@
+-import { Injectable, signal } from '@angular/core';
++import { Injectable, signal, inject } from '@angular/core';
+ import { Product } from '../models/product.model';
+ import { MOCK_PRODUCTS } from '../mock-data';
++import { TranslationService } from './translation.service';
+ 
+ @Injectable({
+     providedIn: 'root'
+ })
+ export class ProductService {
++    private translationService = inject(TranslationService);
+     private allProducts = signal<Product[]>(MOCK_PRODUCTS);
+ 
++    private categoryMap: Record<string, string> = {
++        'frutas': 'CATALOG.CATEGORIES.FRUITS',
++        'vegetales': 'CATALOG.CATEGORIES.VEGETABLES',
++        'carnes': 'CATALOG.CATEGORIES.MEATS',
++        'lacteos': 'CATALOG.CATEGORIES.DAIRY',
++        'abarrotes': 'CATALOG.CATEGORIES.GROCERIES'
++    };
++
+     getProductsByCategory(category: string): Product[] {
+         const lowerCategory = category.toLowerCase();
++        const mappedKey = this.categoryMap[lowerCategory];
++
+         return this.allProducts().filter(
+-            product => product.category.toLowerCase() === lowerCategory
++            product => product.category === mappedKey
+         );
+     }
+ 
+     searchProducts(term: string): Product[] {
+         const lowerTerm = term.toLowerCase();
+-        return this.allProducts().filter(product =>
+-            product.name.toLowerCase().includes(lowerTerm)
+-        );
++        return this.allProducts().filter(product => {
++            const translatedName = this.translationService.translate(product.name).toLowerCase();
++            return translatedName.includes(lowerTerm);
++        });
+     }
+ }
+\ No newline at end of file
